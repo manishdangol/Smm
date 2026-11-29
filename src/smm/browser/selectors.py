@@ -72,6 +72,44 @@ COMMENT_SUBMIT_CANDIDATES: tuple[str, ...] = (
     'button[aria-label="Send"]',
 )
 
+# Reply-open control sits inside a single comment item. It is separate from
+# COMMENT_SUBMIT_CANDIDATES so a dry run can type a reply without submitting.
+COMMENT_REPLY_OPEN_CANDIDATES: tuple[str, ...] = (
+    '[data-testid="comment_reply_button"]',
+    '[aria-label="Reply"]',
+    'button:has-text("Reply")',
+    'a:has-text("Reply")',
+)
+
+# Best-effort metadata candidates. A miss here does not block a scan (Facebook
+# does not expose author/time/permalink for every comment), so these are read
+# defensively rather than through ``first_visible``.
+COMMENT_AUTHOR_CANDIDATES: tuple[str, ...] = (
+    '[data-testid="comment_author"]',
+    'a[role="link"]',
+    '.author-name',
+)
+COMMENT_BODY_CANDIDATES: tuple[str, ...] = (
+    '[data-testid="comment_body"]',
+    '.comment-text',
+    '[data-testid="comment_content"]',
+)
+COMMENT_TIME_CANDIDATES: tuple[str, ...] = (
+    '[data-testid="comment_time"]',
+    'abbr',
+    'time',
+)
+COMMENT_PERMALINK_CANDIDATES: tuple[str, ...] = (
+    'a[href*="comment_id="]',
+    'a[href*="/comments/"]',
+    'a[href*="story.php"]',
+)
+POST_PERMALINK_CANDIDATES: tuple[str, ...] = (
+    'a[href*="/posts/"]',
+    'a[href*="/permalink.php"]',
+    'a[href*="story.php"]',
+)
+
 # URL path cues. Matched against the path only, so a page name containing
 # "login" cannot be mistaken for the Facebook login screen.
 LOGIN_URL_CUES: tuple[str, ...] = (

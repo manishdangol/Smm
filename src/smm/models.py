@@ -123,6 +123,45 @@ class ReplyDecision:
 
 
 @dataclass(slots=True)
+class PublishResult:
+    """Outcome of one post publish attempt.
+
+    ``status`` accepts a string (for example ``"dry_run"``) and is normalized
+    to ``PostStatus``. Public URL/ID stay empty for dry runs so no dry-run
+    record can be mistaken for a real publication.
+    """
+
+    status: PostStatus = PostStatus.DRAFT
+    post_url: str = ""
+    post_id: str = ""
+    error: str | None = None
+    details: dict[str, object] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if isinstance(self.status, str):
+            self.status = PostStatus(self.status)
+
+
+@dataclass(slots=True)
+class ReplyResult:
+    """Outcome of one public comment reply attempt.
+
+    ``status`` is normalized to ``CommentStatus``. Dry runs leave the public
+    URL/ID empty, matching the database's dry-run convention.
+    """
+
+    status: CommentStatus = CommentStatus.SEEN
+    reply_url: str = ""
+    comment_id: str = ""
+    error: str | None = None
+    details: dict[str, object] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if isinstance(self.status, str):
+            self.status = CommentStatus(self.status)
+
+
+@dataclass(slots=True)
 class RunResult:
     """Outcome of a scheduled job run."""
 
