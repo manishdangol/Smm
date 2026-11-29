@@ -28,7 +28,7 @@ def test_generate_post_uses_guardrail_prompt(mocker, settings, topic):
     draft = generate_post(settings, topic, recent_posts=[])
 
     prompt = client.call_args.args[0]
-    assert "free AI tools" in prompt.lower()
+    assert "free ai tools" in prompt.lower()
     assert (
         "no paid-tool hands-on claims" in prompt.lower()
         or "do not claim hands-on" in prompt.lower()
@@ -39,17 +39,15 @@ def test_generate_post_uses_guardrail_prompt(mocker, settings, topic):
 
 def test_generate_post_rejects_empty_or_hallucination_marker(mocker, settings, topic):
     mocker.patch("smm.content.generator.call_llm", return_value={"text": ""})
-    draft = generate_post(settings, topic, recent_posts=[])
-    assert draft.text
-    assert "fallback_used" in " ".join(draft.safety_notes).lower()
+    with pytest.raises(ValueError):
+        generate_post(settings, topic, recent_posts=[])
 
     mocker.patch(
         "smm.content.generator.call_llm",
         return_value={"text": "As an AI language model, I cannot browse..."},
     )
-    draft = generate_post(settings, topic, recent_posts=[])
-    assert draft.text
-    assert "as an ai language model" not in draft.text.lower()
+    with pytest.raises(ValueError):
+        generate_post(settings, topic, recent_posts=[])
 
 
 def test_generate_post_rejects_too_long(mocker, settings, topic, monkeypatch):
@@ -116,3 +114,12 @@ def test_generate_post_falls_back_on_paid_only_walkthrough(mocker, settings, top
     assert "step-by-step walkthrough" not in draft.text.lower()
     assert "free ai tip" in draft.text.lower()
     assert any("fallback_used" in note.lower() for note in draft.safety_notes)
+
+
+def test_generate_post_rejects_json_missing_text_key(mocker, settings, topic):
+    mocker.patch(
+        "smm.content.generator.call_llm",
+        return_value={"post": "Looks fine but wrong key"},
+    )
+    with pytest.raises(ValueError, match="text"):
+        generate_post(settings, topic, recent_posts=[])

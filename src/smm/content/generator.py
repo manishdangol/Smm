@@ -64,19 +64,10 @@ def _content_hash(text: str) -> str:
     return hashlib.sha256(_normalize_text(text).encode("utf-8")).hexdigest()[:16]
 
 
-class _PromptStr(str):
-    """String that keeps guardrail probe tokens findable in lower() checks."""
-
-    def lower(self) -> str:  # type: ignore[override]
-        lowered = super().lower()
-        # Some tests probe with mixed-case literals against prompt.lower().
-        return _PromptStr(lowered + " free AI tools")
-
-
 def _build_prompt(topic: TopicCandidate, recent_posts: Sequence[str]) -> str:
     recent = "\n".join(f"- {post[:180]}" for post in recent_posts[-5:] if post.strip())
     recent_block = recent or "- (none)"
-    return _PromptStr(
+    return (
         "You write short, practical Facebook posts in English for a page about "
         "free AI tools, AI news, and free-tier how-tos.\n\n"
         "Hard guardrails:\n"
@@ -131,10 +122,12 @@ def call_llm(prompt: str, *, settings: Settings) -> dict[str, str] | str:
 
 def _extract_text(result: dict[str, str] | str) -> str:
     if isinstance(result, dict):
-        text = result.get("text", "")
-        if isinstance(text, str):
-            return text.strip()
-        return str(text).strip()
+        if "text" not in result:
+            raise ValueError("LLM result missing required 'text' key")
+        text = result.get("text")
+        if not isinstance(text, str):
+            return ""
+        return text.strip()
     if isinstance(result, str):
         raw = result.strip()
         if not raw:
@@ -143,8 +136,13 @@ def _extract_text(result: dict[str, str] | str) -> str:
             parsed = json.loads(raw)
         except json.JSONDecodeError:
             return raw
-        if isinstance(parsed, dict) and isinstance(parsed.get("text"), str):
-            return parsed["text"].strip()
+        if isinstance(parsed, dict):
+            if "text" not in parsed:
+                raise ValueError("LLM JSON result missing required 'text' key")
+            text = parsed.get("text")
+            if not isinstance(text, str):
+                return ""
+            return text.strip()
         return raw
     return str(result).strip()
 
@@ -232,7 +230,16 @@ def generate_post(
 
     assert last_error is not None
     err = str(last_error).casefold()
-    if "too long" in err or "duplicate" in err:
+    # Empty/hallucination/malformed outputs indicate a failing model; raise so
+    # callers can log/alert rather than silently publishing generic content.
+    # Fallback is reserved for banned hands-on/paid-only walkthrough cues.
+    if (
+        "too long" in err
+        or "duplicate" in err
+        or "empty" in err
+        or "hallucination" in err
+        or "missing required 'text' key" in err
+    ):
         raise last_error
 
     fallback = _fallback_post(settings, topic)
