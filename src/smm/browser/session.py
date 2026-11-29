@@ -17,7 +17,9 @@ from urllib.parse import urlsplit
 
 from smm.browser.selectors import (
     ADMIN_TEXT_CUES,
+    CAPTCHA_CHALLENGE_CONTEXT_CUES,
     CAPTCHA_TEXT_CUES,
+    CAPTCHA_WIDGET_CUES,
     CHECKPOINT_TEXT_CUES,
     CHECKPOINT_URL_CUES,
     LOGIN_TEXT_CUES,
@@ -134,6 +136,34 @@ def _has_text_cue(content: str, cues: tuple[str, ...]) -> bool:
     return any(re.search(r"\b" + re.escape(cue) + r"\b", content) for cue in cues)
 
 
+def _has_captcha_cue(content: str) -> bool:
+    """Fail closed on CAPTCHA while avoiding false positives in normal content.
+
+    Explicit challenge phrases and known widget markers always trigger. A bare
+    ``captcha`` token is treated as a challenge when it appears with challenge
+    context or when the page text is sparse/interstitial-like (the reported
+    "captcha only" case). Normal article text mentioning CAPTCHA research stays
+    READY because it is long and lacks challenge context.
+    """
+
+    if _has_text_cue(content, CAPTCHA_TEXT_CUES):
+        return True
+    if any(cue in content for cue in CAPTCHA_WIDGET_CUES):
+        return True
+    if not re.search(r"\bcaptcha\b", content):
+        return False
+    if any(
+        re.search(r"\b" + re.escape(cue) + r"\b", content)
+        for cue in CAPTCHA_CHALLENGE_CONTEXT_CUES
+    ):
+        return True
+    compact = " ".join(content.split())
+    word_count = len(re.findall(r"\b\w+\b", compact))
+    # A real interstitial can render only the word "captcha"; keep this narrow
+    # so ordinary content mentioning CAPTCHA does not become a false stop.
+    return word_count <= 3
+
+
 def _same_page(observed: object, configured: str) -> bool:
     """Compare host and path only, ignoring scheme, query, and trailing slash."""
 
@@ -167,7 +197,7 @@ def inspect_page_state(page: Any, settings: Any = None) -> PageCheck:
         return PageCheck(PageState.UNKNOWN, AttentionKind.JOB_ERROR, "page content unreadable")
     content = content.lower()
 
-    if _has_text_cue(content, CAPTCHA_TEXT_CUES):
+    if _has_captcha_cue(content):
         return PageCheck(PageState.CHECKPOINT, AttentionKind.CAPTCHA, "CAPTCHA challenge")
     if _has_text_cue(content, CHECKPOINT_TEXT_CUES):
         return PageCheck(PageState.CHECKPOINT, AttentionKind.CHECKPOINT, "checkpoint challenge")

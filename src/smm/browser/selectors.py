@@ -108,7 +108,6 @@ CHECKPOINT_TEXT_CUES: tuple[str, ...] = (
 )
 
 CAPTCHA_TEXT_CUES: tuple[str, ...] = (
-    # Bare "captcha" appears in ordinary AI-news text; require challenge context.
     "captcha challenge",
     "captcha verification",
     "captcha test",
@@ -119,6 +118,36 @@ CAPTCHA_TEXT_CUES: tuple[str, ...] = (
     "verify you are human",
     "type the characters you see",
     "select all images",
+)
+
+# Bare "captcha" is common in normal AI/news content, but a real CAPTCHA
+# interstitial that only shows the word "captcha" must still fail closed. These
+# infrastructure markers distinguish challenge widgets/pages from ordinary text.
+CAPTCHA_WIDGET_CUES: tuple[str, ...] = (
+    "recaptcha",
+    "hcaptcha",
+    "g-recaptcha",
+    "funcaptcha",
+    "arkose",
+    "captcha-delivery",
+    "captcha_challenge",
+    "cf-turnstile",
+)
+
+# Extra context words that, alongside a bare "captcha" token, indicate a
+# challenge rather than an article mentioning CAPTCHA research.
+CAPTCHA_CHALLENGE_CONTEXT_CUES: tuple[str, ...] = (
+    "verify",
+    "continue",
+    "human",
+    "robot",
+    "challenge",
+    "security check",
+    "please",
+    "required",
+    "confirm",
+    "blocked",
+    "suspicious",
 )
 
 LOGIN_TEXT_CUES: tuple[str, ...] = (
@@ -201,25 +230,38 @@ def first_visible(
     if not candidate_list:
         raise SelectorNotFound("No selector candidates were provided")
 
-    deadline = time.monotonic() + max(0, int(timeout_ms)) / 1000
+    total_ms = max(0, int(timeout_ms))
+    deadline = time.monotonic() + total_ms / 1000
+    # Ensure every candidate gets at least one probe even when many candidates
+    # share the overall budget; starvation would cause false SelectorNotFound.
+    floor_probe_ms = min(100, MAX_SELECTOR_PROBE_MS)
     attempted: dict[str, str] = {}
+    probed: set[str] = set()
+    first_round = True
     while True:
-        remaining_ms = int(max(0.0, deadline - time.monotonic()) * 1000)
-        if remaining_ms <= 0:
-            break
         for selector in candidate_list:
             remaining_ms = int(max(0.0, deadline - time.monotonic()) * 1000)
+            if remaining_ms <= 0 and not first_round:
+                continue
             if remaining_ms <= 0:
-                break
+                probe_ms = floor_probe_ms
+            else:
+                probe_ms = min(MAX_SELECTOR_PROBE_MS, remaining_ms)
+                if first_round and selector not in probed:
+                    probe_ms = max(
+                        probe_ms,
+                        min(floor_probe_ms, total_ms if total_ms > 0 else floor_probe_ms),
+                    )
+            probed.add(selector)
             locator = page.locator(selector).first
             try:
-                locator.wait_for(
-                    state="visible",
-                    timeout=min(MAX_SELECTOR_PROBE_MS, remaining_ms),
-                )
+                locator.wait_for(state="visible", timeout=probe_ms)
                 return locator
             except wait_errors() as exc:
                 attempted[selector] = str(exc)
+        first_round = False
+        if len(probed) == len(candidate_list) and time.monotonic() >= deadline:
+            break
     detail = "; ".join(f"{selector} ({error})" for selector, error in attempted.items())
     raise SelectorNotFound("No visible Facebook element matched candidates: " + detail)
 

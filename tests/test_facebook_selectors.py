@@ -97,6 +97,26 @@ def test_first_visible_raises_specific_error_listing_candidates(mocker):
         selectors.first_visible(page, ("A", "B"), timeout_ms=20)
 
 
+def test_first_visible_probes_every_candidate_before_giving_up(mocker):
+    """Six slow candidates must not starve the last ones under a 5s budget."""
+
+    candidates = tuple(f"c{i}" for i in range(6))
+    locators = {}
+    for selector in candidates:
+        locator = mocker.Mock()
+        locator.first.wait_for.side_effect = selectors.BrowserWaitTimeout("slow")
+        locators[selector] = locator
+    page = mocker.Mock()
+    page.locator.side_effect = lambda selector: locators[selector]
+
+    with pytest.raises(selectors.SelectorNotFound):
+        selectors.first_visible(page, candidates, timeout_ms=5_000)
+
+    assert [call.args[0] for call in page.locator.call_args_list[:6]] == list(candidates)
+    for selector in candidates:
+        assert locators[selector].first.wait_for.call_count >= 1
+
+
 def test_wait_errors_stays_narrow_without_playwright(monkeypatch):
     monkeypatch.delitem(sys.modules, "playwright", raising=False)
     errors = selectors.wait_errors()
@@ -261,6 +281,31 @@ def test_news_text_mentioning_checkpoint_does_not_trigger_stop(mocker, settings)
     page = mocker.Mock()
     page.url = settings.facebook_page_url
     page.content.return_value = "AI news: model checkpoint and CAPTCHA research explained."
+
+    assert detect_page_state(page, settings) == PageState.READY
+
+
+def test_bare_captcha_interstitial_fails_closed(mocker, settings):
+    from smm.browser.session import PageState, inspect_page_state
+
+    page = mocker.Mock()
+    page.url = settings.facebook_page_url
+    page.content.return_value = "captcha"
+
+    check = inspect_page_state(page, settings)
+    assert check.state == PageState.CHECKPOINT
+    assert check.attention_kind == AttentionKind.CAPTCHA
+
+
+def test_captcha_word_in_normal_content_does_not_trigger_stop(mocker, settings):
+    from smm.browser.session import PageState, detect_page_state
+
+    page = mocker.Mock()
+    page.url = settings.facebook_page_url
+    page.content.return_value = (
+        "Our AI guide explains what captcha systems are, how they evolved, "
+        "and why accessibility researchers study them."
+    )
 
     assert detect_page_state(page, settings) == PageState.READY
 
