@@ -344,9 +344,10 @@ def mark_post_published(
     with _connection(db) as connection:
         cursor = connection.execute(
             """UPDATE posts
-               SET status = ?, published_url = ?, published_at = ?, error = NULL
+               SET status = ?, published_url = ?, published_at = ?, dry_run = ?,
+                   error = NULL
                WHERE id = ?""",
-            (new_status, public_url, public_timestamp, post_id),
+            (new_status, public_url, public_timestamp, int(bool(dry_run)), post_id),
         )
         return cursor.rowcount > 0
 
@@ -526,9 +527,16 @@ def mark_comment_replied(
     with _connection(db) as connection:
         cursor = connection.execute(
             """UPDATE comments
-               SET reply_text = ?, replied_at = ?, status = ?, error = NULL
+               SET reply_text = ?, replied_at = ?, status = ?, dry_run = ?,
+                   error = NULL
                WHERE id = ?""",
-            (_text(reply_text), public_timestamp, new_status, comment_id),
+            (
+                _text(reply_text),
+                public_timestamp,
+                new_status,
+                int(bool(dry_run)),
+                comment_id,
+            ),
         )
         return cursor.rowcount > 0
 

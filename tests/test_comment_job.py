@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+from smm.browser.facebook_posts import FacebookFlowError
 from smm.browser.selectors import SelectorNotFound
 from smm.browser.session import PageCheck, PageState
 from smm.db import init_db, save_comment
@@ -19,6 +20,7 @@ from smm.models import (
     Classification,
     CommentCandidate,
     CommentStatus,
+    JobType,
     ReplyDecision,
     ReplyResult,
     RunStatus,
@@ -241,3 +243,117 @@ def test_comment_job_closes_browser_and_ends_run_on_unexpected_error(
     lock_handle.release.assert_called_once()
     run = db.execute("SELECT status FROM runs ORDER BY id DESC LIMIT 1").fetchone()
     assert run["status"] == RunStatus.ERROR.value
+
+
+def test_comment_job_skips_when_locked(mocker, settings):
+    launch = mocker.patch("smm.jobs.comment_job.launch_browser")
+    mocker.patch("smm.jobs.comment_job.acquire_job_lock", return_value=None)
+
+    from smm.jobs.comment_job import run_comment_job
+
+    result = run_comment_job(settings)
+
+    assert result.status == RunStatus.SKIPPED_LOCKED
+    assert result.job_type == JobType.COMMENTS
+    launch.assert_not_called()
+
+
+def test_comment_job_claims_dedupe_row_before_reply(mocker, settings, db, ready_browser):
+    observed: list[list[tuple[str, int, object]]] = []
+
+    def fake_reply(_session, _settings, comment_arg, _reply_text):
+        rows = db.execute(
+            "SELECT status, dry_run, replied_at FROM comments WHERE fingerprint = ?",
+            (comment_arg.fingerprint,),
+        ).fetchall()
+        observed.append(
+            [(row["status"], row["dry_run"], row["replied_at"]) for row in rows]
+        )
+        return ReplyResult(status="replied", reply_url="https://example.com/reply", comment_id="11")
+
+    mocker.patch("smm.jobs.comment_job.scan_recent_comments", return_value=[_comment()])
+    mocker.patch("smm.jobs.comment_job.classify_comment", return_value=_decision())
+    mocker.patch("smm.jobs.comment_job.draft_reply", return_value="Glad it helped!")
+    mocker.patch("smm.jobs.comment_job.reply_to_comment", side_effect=fake_reply)
+
+    from smm.jobs.comment_job import run_comment_job
+
+    result = run_comment_job(settings)
+
+    assert observed == [[("seen", 1, None)]]
+    assert result.counts["replies"] == 1
+    row = db.execute("SELECT * FROM comments WHERE fingerprint = ?", ("fp-1",)).fetchone()
+    assert row["status"] == CommentStatus.REPLIED.value
+    assert row["replied_at"]
+    assert row["dry_run"] == 0
+
+
+def test_comment_job_keeps_claim_when_reply_flow_error_occurs(
+    mocker, settings, db, ready_browser
+):
+    mocker.patch("smm.jobs.comment_job.scan_recent_comments", return_value=[_comment()])
+    mocker.patch("smm.jobs.comment_job.classify_comment", return_value=_decision())
+    mocker.patch("smm.jobs.comment_job.draft_reply", return_value="Glad it helped!")
+    mocker.patch(
+        "smm.jobs.comment_job.reply_to_comment",
+        side_effect=FacebookFlowError("submit blocked", attention_kind=AttentionKind.JOB_ERROR),
+    )
+    notify = mocker.patch("smm.jobs.comment_job.notify_attention")
+
+    from smm.jobs.comment_job import run_comment_job
+
+    result = run_comment_job(settings)
+
+    assert result.status == RunStatus.NEEDS_ATTENTION
+    assert notify.call_args.args[2] == AttentionKind.JOB_ERROR
+    row = db.execute("SELECT status FROM comments WHERE fingerprint = ?", ("fp-1",)).fetchone()
+    assert row["status"] == CommentStatus.ERROR.value
+
+
+def test_comment_job_browser_preparation_flow_error_stops_safely(
+    mocker, settings, db, ready_browser
+):
+    mocker.patch(
+        "smm.jobs.comment_job.ensure_logged_in_and_page_access",
+        side_effect=FacebookFlowError(
+            "checkpoint",
+            attention_kind=AttentionKind.CHECKPOINT,
+            page_state=PageState.CHECKPOINT,
+        ),
+    )
+    mocker.patch(
+        "smm.jobs.comment_job.inspect_page_state",
+        return_value=PageCheck(PageState.CHECKPOINT, AttentionKind.CAPTCHA, "CAPTCHA challenge"),
+    )
+    notify = mocker.patch("smm.jobs.comment_job.notify_attention")
+    scan = mocker.patch("smm.jobs.comment_job.scan_recent_comments")
+
+    from smm.jobs.comment_job import run_comment_job
+
+    result = run_comment_job(settings)
+
+    assert result.status == RunStatus.NEEDS_ATTENTION
+    assert notify.call_args.args[2] == AttentionKind.CAPTCHA
+    scan.assert_not_called()
+
+
+def test_comment_job_does_not_count_attention_when_db_write_fails(
+    mocker, settings, db, ready_browser
+):
+    mocker.patch(
+        "smm.jobs.comment_job.scan_recent_comments",
+        return_value=[_comment(fingerprint="fp-flag", text="Please DM me")],
+    )
+    mocker.patch(
+        "smm.jobs.comment_job.classify_comment",
+        return_value=_decision(Classification.FLAG, 1.0, "DM request"),
+    )
+    mocker.patch("smm.jobs.comment_job.notify_attention", return_value=None)
+
+    from smm.jobs.comment_job import run_comment_job
+
+    result = run_comment_job(settings)
+
+    assert result.status == RunStatus.OK
+    assert result.counts["flagged"] == 1
+    assert result.counts["attention_items"] == 0

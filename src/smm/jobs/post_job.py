@@ -30,6 +30,7 @@ from smm.db import (
     get_recent_published_posts,
     has_recent_post,
     init_db,
+    mark_post_published,
     record_run_end,
     record_run_start,
     save_post,
@@ -64,8 +65,9 @@ def _alert(
 ) -> None:
     """Record an attention item; ``notify_attention`` is itself non-throwing."""
 
-    notify_attention(settings, db, kind, message, details=details)
-    counts["attention_items"] += 1
+    attention_id = notify_attention(settings, db, kind, message, details=details)
+    if attention_id is not None:
+        counts["attention_items"] += 1
 
 
 def _page_not_ready_kind(state: PageState, session: Any, settings: Settings) -> AttentionKind:
@@ -138,8 +140,21 @@ def run_post_job(settings: Settings | None = None) -> RunResult:
         db = init_db(active.db_path)
         run_id = record_run_start(db, JobType.POST, started_at)
 
-        session = launch_browser(active)
-        state = ensure_logged_in_and_page_access(session, active)
+        try:
+            session = launch_browser(active)
+            state = ensure_logged_in_and_page_access(session, active)
+        except (SelectorNotFound, FacebookFlowError, *wait_errors()) as exc:
+            kind = _flow_error_kind(exc, session, active)
+            _alert(
+                active,
+                db,
+                kind,
+                f"Post job stopped during browser preparation: {exc}",
+                {"job_type": JobType.POST.value},
+                counts,
+            )
+            result.status = RunStatus.NEEDS_ATTENTION
+            return result
         if state is not PageState.READY:
             kind = _page_not_ready_kind(state, session, active)
             _alert(
@@ -157,15 +172,25 @@ def run_post_job(settings: Settings | None = None) -> RunResult:
             db, limit=max(1, int(active.recent_post_scan_count))
         )
         recent_posts = [str(row["draft_text"] or "") for row in recent_rows]
-        topics = discover_topics(active, db)
+        try:
+            topics = discover_topics(active, db)
+        except (SelectorNotFound, FacebookFlowError, *wait_errors()) as exc:
+            kind = _flow_error_kind(exc, session, active)
+            _alert(
+                active,
+                db,
+                kind,
+                f"Post job stopped during topic discovery: {exc}",
+                {"job_type": JobType.POST.value},
+                counts,
+            )
+            result.status = RunStatus.NEEDS_ATTENTION
+            return result
         counts["topics_found"] = len(topics)
 
-        used_topic_hashes: set[str] = set()
-        used_content_hashes: set[str] = set()
         for topic in topics:
-            if topic.topic_hash and (
-                topic.topic_hash in used_topic_hashes
-                or has_recent_post(db, topic.topic_hash, days=active.topic_dedupe_days)
+            if topic.topic_hash and has_recent_post(
+                db, topic.topic_hash, days=active.topic_dedupe_days
             ):
                 counts["skipped_recent_topics"] += 1
                 continue
@@ -185,21 +210,29 @@ def run_post_job(settings: Settings | None = None) -> RunResult:
                 logger.warning("Post draft rejected: %s", exc)
                 continue
 
-            if draft.content_hash and (
-                draft.content_hash in used_content_hashes
-                or has_recent_post(
-                    db,
-                    "",
-                    days=active.topic_dedupe_days,
-                    content_hash=draft.content_hash,
-                )
+            if draft.content_hash and has_recent_post(
+                db,
+                "",
+                days=active.topic_dedupe_days,
+                content_hash=draft.content_hash,
             ):
                 counts["skipped_duplicate_content"] += 1
                 continue
 
+            # Claim the topic/content hashes before the public action. An
+            # unresolved draft row is treated as seen by has_recent_post, so a
+            # crash or DB failure after publish cannot repeat the same action.
+            post_id = save_post(
+                db,
+                draft=draft,
+                status=PostStatus.DRAFT,
+                dry_run=True,
+                dedupe_days=active.topic_dedupe_days,
+            )
             try:
                 publish = publish_post(session, active, draft)
             except (SelectorNotFound, FacebookFlowError, *wait_errors()) as exc:
+                mark_post_published(db, post_id, status=PostStatus.ERROR, dry_run=True)
                 kind = _flow_error_kind(exc, session, active)
                 _alert(
                     active,
@@ -214,30 +247,19 @@ def run_post_job(settings: Settings | None = None) -> RunResult:
 
             status = publish.status
             if status is PostStatus.DRY_RUN:
-                save_post(
-                    db,
-                    draft=draft,
-                    status=PostStatus.DRY_RUN,
-                    dry_run=True,
-                    dedupe_days=active.topic_dedupe_days,
-                )
+                mark_post_published(db, post_id, status=PostStatus.DRY_RUN, dry_run=True)
                 counts["dry_run_posts"] += 1
-                used_topic_hashes.add(draft.topic_hash)
-                used_content_hashes.add(draft.content_hash)
             elif status is PostStatus.PUBLISHED:
-                save_post(
+                mark_post_published(
                     db,
-                    draft=draft,
-                    status=PostStatus.PUBLISHED,
+                    post_id,
                     published_url=publish.post_url,
                     published_at=_now_iso(),
                     dry_run=False,
-                    dedupe_days=active.topic_dedupe_days,
                 )
                 counts["published_posts"] += 1
-                used_topic_hashes.add(draft.topic_hash)
-                used_content_hashes.add(draft.content_hash)
             else:
+                mark_post_published(db, post_id, status=PostStatus.ERROR, dry_run=True)
                 counts["failed_posts"] += 1
                 _alert(
                     active,
@@ -248,7 +270,10 @@ def run_post_job(settings: Settings | None = None) -> RunResult:
                     counts,
                 )
                 result.status = RunStatus.NEEDS_ATTENTION
-                break
+
+            # One public action per run: never turn discovered topics into a
+            # catch-up burst when a scheduler slot was missed.
+            break
 
         return result
     except Exception as exc:

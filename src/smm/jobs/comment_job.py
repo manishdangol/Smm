@@ -29,6 +29,7 @@ from smm.db import (
     comment_seen,
     get_recent_published_posts,
     init_db,
+    mark_comment_replied,
     record_run_end,
     record_run_start,
     save_comment,
@@ -64,8 +65,9 @@ def _alert(
 ) -> None:
     """Record an attention item; ``notify_attention`` is itself non-throwing."""
 
-    notify_attention(settings, db, kind, message, details=details)
-    counts["attention_items"] += 1
+    attention_id = notify_attention(settings, db, kind, message, details=details)
+    if attention_id is not None:
+        counts["attention_items"] += 1
 
 
 def _page_not_ready_kind(state: PageState, session: Any, settings: Settings) -> AttentionKind:
@@ -142,8 +144,21 @@ def run_comment_job(settings: Settings | None = None) -> RunResult:
         db = init_db(active.db_path)
         run_id = record_run_start(db, JobType.COMMENTS, started_at)
 
-        session = launch_browser(active)
-        state = ensure_logged_in_and_page_access(session, active)
+        try:
+            session = launch_browser(active)
+            state = ensure_logged_in_and_page_access(session, active)
+        except (SelectorNotFound, FacebookFlowError, *wait_errors()) as exc:
+            kind = _flow_error_kind(exc, session, active)
+            _alert(
+                active,
+                db,
+                kind,
+                f"Comment job stopped during browser preparation: {exc}",
+                {"job_type": JobType.COMMENTS.value},
+                counts,
+            )
+            result.status = RunStatus.NEEDS_ATTENTION
+            return result
         if state is not PageState.READY:
             kind = _page_not_ready_kind(state, session, active)
             _alert(
@@ -296,9 +311,19 @@ def run_comment_job(settings: Settings | None = None) -> RunResult:
                 )
                 continue
 
+            # Claim the fingerprint before the public action. An unresolved
+            # SEEN row is caught by comment_seen on the next scan, so a crash
+            # or DB failure after submit cannot reply to the same comment twice.
+            comment_id = save_comment(
+                db,
+                comment=comment,
+                decision=decision,
+                status=CommentStatus.SEEN,
+            )
             try:
                 reply = reply_to_comment(session, active, comment, reply_text)
             except (SelectorNotFound, FacebookFlowError, *wait_errors()) as exc:
+                mark_comment_replied(db, comment_id, status=CommentStatus.ERROR, dry_run=True)
                 kind = _flow_error_kind(exc, session, active)
                 _alert(
                     active,
@@ -313,34 +338,31 @@ def run_comment_job(settings: Settings | None = None) -> RunResult:
 
             replies_made += 1
             if reply.status is CommentStatus.DRY_RUN:
-                save_comment(
+                mark_comment_replied(
                     db,
-                    comment=comment,
-                    decision=decision,
-                    status=CommentStatus.DRY_RUN,
+                    comment_id,
                     reply_text=reply_text,
+                    status=CommentStatus.DRY_RUN,
                     dry_run=True,
                 )
                 counts["dry_run_replies"] += 1
             elif reply.status is CommentStatus.REPLIED:
-                save_comment(
+                mark_comment_replied(
                     db,
-                    comment=comment,
-                    decision=decision,
-                    status=CommentStatus.REPLIED,
+                    comment_id,
                     reply_text=reply_text,
                     replied_at=_now_iso(),
+                    status=CommentStatus.REPLIED,
                     dry_run=False,
                 )
                 counts["replies"] += 1
             else:
-                save_comment(
+                mark_comment_replied(
                     db,
-                    comment=comment,
-                    decision=decision,
-                    status=CommentStatus.ERROR,
+                    comment_id,
                     reply_text=reply_text,
-                    error=reply.error or f"unexpected reply status: {reply.status.value}",
+                    status=CommentStatus.ERROR,
+                    dry_run=True,
                 )
                 counts["reply_failed"] += 1
                 _alert(
