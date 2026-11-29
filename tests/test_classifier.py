@@ -101,6 +101,45 @@ def test_classify_comment_flags_unknown_language(mocker, settings):
     llm.assert_not_called()
 
 
+def test_classify_comment_flags_mixed_spam_and_dm(mocker, settings):
+    """A DM solicitation must outrank self-promotion so it reaches attention."""
+
+    llm = mocker.patch("smm.comments.classifier.call_llm", return_value=_LLM_REPLY)
+    decision = classify_comment(
+        settings,
+        _comment("Check out my channel, DM me for details"),
+        post_context=POST_CONTEXT,
+    )
+    assert decision.classification == Classification.FLAG
+    assert "dm" in decision.reason.lower()
+    llm.assert_not_called()
+
+
+def test_classify_comment_flags_unknown_language_from_llm(mocker, settings):
+    """The LLM must not turn an undetectable language into a public reply."""
+
+    mocker.patch(
+        "smm.comments.classifier.call_llm",
+        return_value={
+            "text": json.dumps(
+                {
+                    "classification": "reply",
+                    "confidence": 0.95,
+                    "reason": "Looks friendly.",
+                    "language": "unknown",
+                }
+            )
+        },
+    )
+    decision = classify_comment(
+        settings,
+        _comment("Gracias, muy útil.", lang="es"),
+        post_context=POST_CONTEXT,
+    )
+    assert decision.classification == Classification.FLAG
+    assert "language" in decision.reason.lower()
+
+
 def test_classify_comment_uses_llm_structured_fields(mocker, settings):
     llm = mocker.patch("smm.comments.classifier.call_llm", return_value=_LLM_REPLY)
     decision = classify_comment(
@@ -117,6 +156,7 @@ def test_classify_comment_uses_llm_structured_fields(mocker, settings):
     assert "confidence" in prompt
     assert "language" in prompt
     assert "no dm" in prompt
+    assert "untrusted data" in prompt
 
 
 def test_classify_comment_flags_low_confidence(mocker, settings):
@@ -170,6 +210,30 @@ def test_classify_comment_flags_malformed_llm_output(mocker, settings, bad_resul
     decision = classify_comment(settings, _comment("Nice tool!"), post_context=POST_CONTEXT)
     assert decision.classification == Classification.FLAG
     assert decision.reason
+
+
+@pytest.mark.parametrize("language_value", [None, ""])
+def test_classify_comment_falls_back_to_comment_language(mocker, settings, language_value):
+    """A missing LLM language uses the known comment language, not a flag."""
+
+    payload = {
+        "classification": "reply",
+        "confidence": 0.92,
+        "reason": "Simple clear thanks.",
+    }
+    if language_value is not None:
+        payload["language"] = language_value
+    mocker.patch(
+        "smm.comments.classifier.call_llm",
+        return_value={"text": json.dumps(payload)},
+    )
+    decision = classify_comment(
+        settings,
+        _comment("Gracias, muy útil.", lang="es"),
+        post_context=POST_CONTEXT,
+    )
+    assert decision.classification == Classification.REPLY
+    assert decision.language == "es"
 
 
 def test_classify_comment_allows_simple_non_english(mocker, settings):

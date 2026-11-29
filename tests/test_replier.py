@@ -34,6 +34,8 @@ def test_draft_reply_is_concise_and_safe(mocker, settings, reply_decision):
     prompt = llm.call_args.args[0].lower()
     assert "no dm" in prompt
     assert "no arguing" in prompt
+    assert "verifiable official public info" in prompt
+    assert "untrusted data" in prompt
 
 
 def test_draft_reply_never_uses_llm_for_non_reply_decisions(mocker, settings):
@@ -78,6 +80,7 @@ def test_draft_reply_truncates_long_output(mocker, settings, reply_decision, mon
         {"text": ""},
         {"post": "wrong key"},
         "",
+        json.dumps(["not a reply"]),
     ],
 )
 def test_draft_reply_rejects_empty_or_malformed_llm_result(mocker, settings, reply_decision, bad_result):
@@ -93,6 +96,41 @@ def test_draft_reply_handles_json_string_result(mocker, settings, reply_decision
     )
     reply = draft_reply(settings, _comment(), post_context=POST_CONTEXT, decision=reply_decision)
     assert reply == "Try the free tier first."
+
+
+def test_draft_reply_rejects_low_confidence(mocker, settings):
+    """A directly constructed REPLY decision cannot bypass the 0.75 gate."""
+
+    llm = mocker.patch("smm.comments.replier.call_llm", return_value={"text": "Sure, glad to help!"})
+    decision = ReplyDecision(
+        classification=Classification.REPLY,
+        confidence=settings.min_reply_confidence - 0.01,
+    )
+    with pytest.raises(ValueError, match="confidence"):
+        draft_reply(settings, _comment(), post_context=POST_CONTEXT, decision=decision)
+    llm.assert_not_called()
+
+
+def test_draft_reply_rejects_unknown_decision_language(mocker, settings):
+    """A REPLY decision with an undetectable language must not reach the LLM."""
+
+    llm = mocker.patch("smm.comments.replier.call_llm", return_value={"text": "Sure!"})
+    decision = ReplyDecision(
+        classification=Classification.REPLY,
+        confidence=0.9,
+        language="unknown",
+    )
+    with pytest.raises(ValueError, match="language"):
+        draft_reply(settings, _comment(lang="es"), post_context=POST_CONTEXT, decision=decision)
+    llm.assert_not_called()
+
+
+def test_draft_reply_wraps_llm_failure(mocker, settings, reply_decision):
+    """Provider errors surface as ValueError so the job layer can flag, not abort."""
+
+    mocker.patch("smm.comments.replier.call_llm", side_effect=RuntimeError("provider down"))
+    with pytest.raises(ValueError, match="provider down"):
+        draft_reply(settings, _comment(), post_context=POST_CONTEXT, decision=reply_decision)
 
 
 def test_draft_reply_prompt_uses_comment_language(mocker, settings):
