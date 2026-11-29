@@ -208,7 +208,6 @@ def record_run_end(
     run_id: int,
     status: object,
     summary: object = None,
-    *,
     error: str | None = None,
     ended_at: object | None = None,
 ) -> bool:

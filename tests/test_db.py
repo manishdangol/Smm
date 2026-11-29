@@ -298,6 +298,17 @@ def test_run_records_error(db):
     assert row["error"] == "boom"
 
 
+def test_run_end_accepts_error_positionally(db):
+    """Pinned contract: record_run_end(db, run_id, status, summary, error)."""
+
+    run_id = record_run_start(db, JobType.COMMENTS, "2026-11-29T09:00:00+00:00")
+    record_run_end(db, run_id, RunStatus.ERROR, {"replies": 0}, "selector missing")
+    row = db.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+    assert row["status"] == "error"
+    assert json.loads(row["summary_json"]) == {"replies": 0}
+    assert row["error"] == "selector missing"
+
+
 def test_attention_record_lifecycle(db):
     attention_id = create_attention(
         db,
@@ -336,3 +347,16 @@ def test_helpers_accept_path_instead_of_connection(db_path):
     post_id = save_post(db_path, topic_hash="path-post", status="published")
     assert has_recent_post(db_path, "path-post", days=14) is True
     assert get_recent_published_posts(db_path, limit=1)[0]["id"] == post_id
+
+    comment_id = save_comment(db_path, fingerprint="path-comment", text="Hi")
+    assert comment_seen(db_path, "path-comment") is True
+    assert mark_comment_replied(db_path, comment_id, "Thanks!") is True
+    assert mark_post_published(db_path, post_id, "https://example.com/post") is True
+
+    run_id = record_run_start(db_path, JobType.POST, "2026-11-29T09:00:00+00:00")
+    assert record_run_end(db_path, run_id, RunStatus.OK, {"published": 1}) is True
+
+    attention_id = create_attention(db_path, "page_missing", "Page not found")
+    assert [item["id"] for item in list_open_attention(db_path)] == [attention_id]
+    assert resolve_attention(db_path, attention_id) is True
+    assert list_open_attention(db_path) == []
