@@ -80,6 +80,18 @@ class PostDraft:
 
 
 @dataclass(slots=True)
+class TopicCandidate:
+    """A normalized, deduplicated topic discovered from a public source."""
+
+    title: str
+    summary: str = ""
+    source_url: str = ""
+    source_name: str = ""
+    published_at: str = ""
+    topic_hash: str = ""
+
+
+@dataclass(slots=True)
 class CommentCandidate:
     """A visible Facebook comment being considered for a reply."""
 
