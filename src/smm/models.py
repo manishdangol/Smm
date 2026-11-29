@@ -38,6 +38,35 @@ class AttentionKind(str, Enum):
     JOB_ERROR = "job_error"
 
 
+class AttentionSeverity(str, Enum):
+    """How urgently an attention item needs owner review."""
+
+    INFO = "info"
+    WARNING = "warning"
+    CRITICAL = "critical"
+
+
+class PostStatus(str, Enum):
+    """Persistent state of a drafted or published post."""
+
+    DRAFT = "draft"
+    DRY_RUN = "dry_run"
+    PUBLISHED = "published"
+    SKIPPED = "skipped"
+    ERROR = "error"
+
+
+class CommentStatus(str, Enum):
+    """Persistent state of a seen, replied, or flagged comment."""
+
+    SEEN = "seen"
+    REPLIED = "replied"
+    DRY_RUN = "dry_run"
+    SKIPPED = "skipped"
+    FLAGGED = "flagged"
+    ERROR = "error"
+
+
 @dataclass(slots=True)
 class PostDraft:
     """A guarded AI-generated post, ready for dry-run or live publication."""
