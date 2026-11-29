@@ -39,6 +39,9 @@ Copy-Item .env.example .env   # then edit .env (never commit it)
 
 Required `.env` values: `OPENAI_API_KEY`, `FACEBOOK_PAGE_URL`. The default timezone
 is `Asia/Kathmandu` and is configurable via `TIMEZONE`; it is never guessed at runtime.
+The copied template loads as-is: `NEWS_FEEDS` is commented out so the curated defaults
+apply. To override it, use a JSON list, e.g.
+`NEWS_FEEDS=["https://openai.com/news/rss.xml"]`.
 
 First-run manual step (command arrives with the CLI task):
 

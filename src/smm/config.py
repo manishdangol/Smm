@@ -7,10 +7,12 @@ can be overridden with ``TIMEZONE`` in ``.env``.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 DEFAULT_NEWS_FEEDS: tuple[str, ...] = (
     "https://openai.com/news/rss.xml",
@@ -56,8 +58,11 @@ class Settings(BaseSettings):
     # Facebook page managed through the browser profile (never Graph API).
     facebook_page_url: str = Field(min_length=1)
 
-    # Optional topic sources. NEWS_FEEDS is a JSON list in env/dotenv.
-    news_feeds: list[str] = Field(default_factory=lambda: list(DEFAULT_NEWS_FEEDS))
+    # Optional topic sources. NEWS_FEEDS accepts a JSON list, comma-separated
+    # values, or blank (which keeps the curated defaults).
+    news_feeds: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: list(DEFAULT_NEWS_FEEDS)
+    )
     search_api_key: str | None = Field(default=None, repr=False)
     search_api_url: str | None = None
 
@@ -82,6 +87,33 @@ class Settings(BaseSettings):
         if not stripped:
             raise ValueError("value must not be empty")
         return stripped
+
+    @field_validator("news_feeds", mode="before")
+    @classmethod
+    def _parse_news_feeds(cls, value: object) -> object:
+        """Accept JSON, CSV, or blank without letting an empty value break startup."""
+
+        if value is None:
+            return list(DEFAULT_NEWS_FEEDS)
+        if isinstance(value, str):
+            stripped = value.strip()
+            if not stripped:
+                return list(DEFAULT_NEWS_FEEDS)
+            try:
+                parsed = json.loads(stripped)
+            except json.JSONDecodeError:
+                parsed = [item.strip() for item in stripped.split(",") if item.strip()]
+            if not isinstance(parsed, (list, tuple)):
+                raise TypeError("NEWS_FEEDS must be a JSON list of RSS URLs")
+            return [str(item).strip() for item in parsed if str(item).strip()]
+        return value
+
+    @field_validator("openai_base_url", "search_api_key", "search_api_url", mode="before")
+    @classmethod
+    def _blank_optional_to_none(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 def load_settings(env_file: str | Path | None = None) -> Settings:
