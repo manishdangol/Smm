@@ -1,0 +1,44 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Runtime data and logs (keep directory placeholders)
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Python caches / build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Playwright and test artifacts
+.playwright/
+test-results/
+playwright-report/
+blob-report/
+trace.zip
+
+# Local databases / misc logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Editor / OS files
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
