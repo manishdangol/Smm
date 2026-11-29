@@ -8,6 +8,7 @@ checkpoint, 2FA, or CAPTCHA challenge, and it never publishes or replies.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -44,6 +45,7 @@ __all__ = [
     "PageCheck",
     "PageState",
     "SelectorNotFound",
+    "attention_kind_for_check",
     "attention_kind_for_state",
     "detect_page_state",
     "ensure_logged_in_and_page_access",
@@ -112,16 +114,35 @@ def _timeout_ms(settings: Any) -> int:
         return DEFAULT_TIMEOUT_MS
 
 
-def _page_content(page: Any) -> str:
+def _page_content(page: Any) -> str | None:
+    """Read page HTML, or return ``None`` when inspection cannot be trusted."""
+
     try:
         return str(page.content() or "")
     except wait_errors() as exc:
         logger.warning("Could not read Facebook page content: %s", exc)
-        return ""
+        return None
 
 
 def _url_path(url: object) -> str:
     return urlsplit(str(url)).path.lower()
+
+
+def _has_text_cue(content: str, cues: tuple[str, ...]) -> bool:
+    """Match cues on word boundaries so posts about 'checkpointing' do not stop."""
+
+    return any(re.search(r"\b" + re.escape(cue) + r"\b", content) for cue in cues)
+
+
+def _same_page(observed: object, configured: str) -> bool:
+    """Compare host and path only, ignoring scheme, query, and trailing slash."""
+
+    def parts(value: object) -> tuple[str, str]:
+        split = urlsplit(str(value).strip())
+        host = split.netloc.lower().removeprefix("www.")
+        return host, split.path.lower().rstrip("/")
+
+    return parts(observed) == parts(configured)
 
 
 def inspect_page_state(page: Any, settings: Any = None) -> PageCheck:
@@ -130,30 +151,39 @@ def inspect_page_state(page: Any, settings: Any = None) -> PageCheck:
     Checkpoint and CAPTCHA cues are checked first because a checkpoint URL can
     also contain login-related substrings. CAPTCHA has no separate ``PageState``
     value, so it is reported as ``CHECKPOINT`` with ``AttentionKind.CAPTCHA``.
+    A failed content read is never reported as ``READY``; only an explicit
+    checkpoint URL cue is allowed to win over that failure.
     """
 
     url = str(getattr(page, "url", "") or "")
     url_lower = url.lower()
     path = _url_path(url)
-    content = _page_content(page).lower()
 
     if any(cue in path for cue in CHECKPOINT_URL_CUES):
         return PageCheck(PageState.CHECKPOINT, AttentionKind.CHECKPOINT, "checkpoint URL")
-    if any(cue in content for cue in CAPTCHA_TEXT_CUES):
+
+    content = _page_content(page)
+    if content is None:
+        return PageCheck(PageState.UNKNOWN, AttentionKind.JOB_ERROR, "page content unreadable")
+    content = content.lower()
+
+    if _has_text_cue(content, CAPTCHA_TEXT_CUES):
         return PageCheck(PageState.CHECKPOINT, AttentionKind.CAPTCHA, "CAPTCHA challenge")
-    if any(cue in content for cue in CHECKPOINT_TEXT_CUES):
+    if _has_text_cue(content, CHECKPOINT_TEXT_CUES):
         return PageCheck(PageState.CHECKPOINT, AttentionKind.CHECKPOINT, "checkpoint challenge")
-    if any(cue in url_lower or cue in content for cue in SESSION_EXPIRED_CUES):
+    if any(cue in url_lower for cue in SESSION_EXPIRED_CUES) or _has_text_cue(
+        content, SESSION_EXPIRED_CUES
+    ):
         return PageCheck(PageState.LOGIN_REQUIRED, AttentionKind.SESSION_EXPIRED, "session expired")
     if any(cue in path for cue in LOGIN_URL_CUES):
         return PageCheck(PageState.LOGIN_REQUIRED, AttentionKind.LOGIN_REQUIRED, "login URL")
-    if any(cue in content for cue in LOGIN_TEXT_CUES):
+    if _has_text_cue(content, LOGIN_TEXT_CUES):
         return PageCheck(PageState.LOGIN_REQUIRED, AttentionKind.LOGIN_REQUIRED, "login screen")
-    if any(cue in path for cue in PAGE_MISSING_URL_CUES) or any(
-        cue in content for cue in PAGE_MISSING_TEXT_CUES
+    if any(cue in path for cue in PAGE_MISSING_URL_CUES) or _has_text_cue(
+        content, PAGE_MISSING_TEXT_CUES
     ):
         return PageCheck(PageState.PAGE_MISSING, AttentionKind.PAGE_MISSING, "page unavailable")
-    if any(cue in content for cue in ADMIN_TEXT_CUES):
+    if _has_text_cue(content, ADMIN_TEXT_CUES):
         return PageCheck(PageState.UNKNOWN, AttentionKind.ADMIN_REQUIRED, "admin access issue")
 
     return PageCheck(PageState.READY, None, "")
@@ -165,8 +195,23 @@ def detect_page_state(page: Any, settings: Any = None) -> PageState:
     return inspect_page_state(page, settings).state
 
 
+def attention_kind_for_check(check: PageCheck) -> AttentionKind | None:
+    """Preferred attention mapping; keeps CAPTCHA/admin/session-expiry detail.
+
+    Jobs should report ``inspect_page_state(...)`` via this helper rather than
+    relying on the coarse ``PageState`` mapping below, which cannot distinguish
+    those cases.
+    """
+
+    return check.attention_kind
+
+
 def attention_kind_for_state(state: PageState) -> AttentionKind | None:
-    """Map a non-ready page state to the attention kind jobs should record."""
+    """Coarse fallback mapping for callers that only have a ``PageState``.
+
+    Prefer ``attention_kind_for_check`` when the detailed ``PageCheck`` is
+    available: CAPTCHA and admin issues otherwise collapse into broader kinds.
+    """
 
     mapping = {
         PageState.READY: None,
@@ -254,6 +299,18 @@ def ensure_logged_in_and_page_access(session: Any, settings: Any) -> PageState:
         return PageState.UNKNOWN
 
     check = inspect_page_state(page, settings)
+    observed_url = str(getattr(page, "url", "") or "")
+    if check.state is PageState.READY and not _same_page(observed_url, url):
+        logger.warning(
+            "Facebook navigation landed on a different page: expected=%s observed=%s",
+            url,
+            observed_url,
+        )
+        check = PageCheck(
+            PageState.UNKNOWN,
+            AttentionKind.JOB_ERROR,
+            "off-page redirect to " + observed_url,
+        )
     if check.state is PageState.READY:
         logger.info("Facebook page is ready: %s", url)
     else:

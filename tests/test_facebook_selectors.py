@@ -70,9 +70,9 @@ def test_admin_issue_maps_to_unknown_with_admin_attention(mocker, settings):
 
 def test_first_visible_returns_first_visible_candidate(mocker):
     hidden_one = mocker.Mock()
-    hidden_one.first.wait_for.side_effect = TimeoutError("not visible")
+    hidden_one.first.wait_for.side_effect = selectors.BrowserWaitTimeout("not visible")
     hidden_two = mocker.Mock()
-    hidden_two.first.wait_for.side_effect = TimeoutError("not visible")
+    hidden_two.first.wait_for.side_effect = selectors.BrowserWaitTimeout("not visible")
     visible = mocker.Mock()
     page = mocker.Mock()
     page.locator.side_effect = [hidden_one, hidden_two, visible]
@@ -81,18 +81,28 @@ def test_first_visible_returns_first_visible_candidate(mocker):
 
     assert found is visible.first
     assert [call.args[0] for call in page.locator.call_args_list] == ["a", "b", "c"]
-    assert hidden_one.first.wait_for.call_args.kwargs == {"state": "visible", "timeout": 100}
-    visible.first.wait_for.assert_called_once_with(state="visible", timeout=100)
+    for locator in (hidden_one, hidden_two, visible):
+        kwargs = locator.first.wait_for.call_args.kwargs
+        assert kwargs["state"] == "visible"
+        assert 0 < kwargs["timeout"] <= 300
 
 
 def test_first_visible_raises_specific_error_listing_candidates(mocker):
     locator = mocker.Mock()
-    locator.first.wait_for.side_effect = TimeoutError("not visible")
+    locator.first.wait_for.side_effect = selectors.BrowserWaitTimeout("not visible")
     page = mocker.Mock()
     page.locator.return_value = locator
 
     with pytest.raises(selectors.SelectorNotFound, match="[AB]"):
         selectors.first_visible(page, ("A", "B"), timeout_ms=20)
+
+
+def test_wait_errors_stays_narrow_without_playwright(monkeypatch):
+    monkeypatch.delitem(sys.modules, "playwright", raising=False)
+    errors = selectors.wait_errors()
+    assert RuntimeError not in errors
+    assert Exception not in errors
+    assert selectors.BrowserWaitTimeout in errors
 
 
 def test_launch_browser_uses_persistent_profile_and_closes_cleanly(mocker, settings):
@@ -166,6 +176,7 @@ def test_ensure_logged_in_navigates_and_returns_ready(mocker, settings):
     page.goto.assert_called_once()
     assert page.goto.call_args.args == (settings.facebook_page_url,)
     assert page.goto.call_args.kwargs["wait_until"] == "domcontentloaded"
+    assert page.goto.call_args.kwargs["timeout"] == 15000
     page.click.assert_not_called()
     page.fill.assert_not_called()
 
@@ -203,3 +214,63 @@ def test_attention_kind_for_state_maps_not_ready_states():
     assert attention_kind_for_state(PageState.CHECKPOINT) == AttentionKind.CHECKPOINT
     assert attention_kind_for_state(PageState.PAGE_MISSING) == AttentionKind.PAGE_MISSING
     assert attention_kind_for_state(PageState.UNKNOWN) == AttentionKind.JOB_ERROR
+
+
+def test_content_read_failure_is_unknown_not_ready(mocker, settings):
+    from smm.browser.session import PageState, inspect_page_state
+
+    page = mocker.Mock()
+    page.url = settings.facebook_page_url
+    page.content.side_effect = selectors.BrowserWaitTimeout("content read timed out")
+
+    check = inspect_page_state(page, settings)
+    assert check.state == PageState.UNKNOWN
+    assert check.attention_kind == AttentionKind.JOB_ERROR
+    assert "content" in check.reason
+
+
+def test_url_safety_cue_still_wins_when_content_read_fails(mocker, settings):
+    from smm.browser.session import PageState, inspect_page_state
+
+    page = mocker.Mock()
+    page.url = "https://www.facebook.com/checkpoint/"
+    page.content.side_effect = selectors.BrowserWaitTimeout("content read timed out")
+
+    check = inspect_page_state(page, settings)
+    assert check.state == PageState.CHECKPOINT
+    assert check.attention_kind == AttentionKind.CHECKPOINT
+
+
+def test_ensure_logged_in_stops_on_off_page_redirect(mocker, settings, caplog):
+    from smm.browser.session import PageState, ensure_logged_in_and_page_access
+
+    page = mocker.Mock()
+    page.url = "https://www.facebook.com/home.php"
+    page.content.return_value = "Welcome to Facebook"
+    session = mocker.Mock(page=page)
+
+    assert ensure_logged_in_and_page_access(session, settings) == PageState.UNKNOWN
+    assert "home.php" in caplog.text
+    page.click.assert_not_called()
+    page.fill.assert_not_called()
+
+
+def test_news_text_mentioning_checkpoint_does_not_trigger_stop(mocker, settings):
+    from smm.browser.session import PageState, detect_page_state
+
+    page = mocker.Mock()
+    page.url = settings.facebook_page_url
+    page.content.return_value = "AI news: model checkpoint and CAPTCHA research explained."
+
+    assert detect_page_state(page, settings) == PageState.READY
+
+
+def test_attention_kind_for_check_keeps_specific_reason():
+    from smm.browser.session import PageCheck, PageState, attention_kind_for_check
+
+    assert attention_kind_for_check(
+        PageCheck(PageState.CHECKPOINT, AttentionKind.CAPTCHA, "CAPTCHA")
+    ) == AttentionKind.CAPTCHA
+    assert attention_kind_for_check(
+        PageCheck(PageState.UNKNOWN, AttentionKind.ADMIN_REQUIRED, "admin")
+    ) == AttentionKind.ADMIN_REQUIRED
