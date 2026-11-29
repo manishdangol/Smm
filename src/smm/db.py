@@ -325,6 +325,7 @@ def mark_post_published(
     *,
     status: object | None = None,
     dry_run: bool = False,
+    error: str | None = None,
 ) -> bool:
     """Mark a post as published, or as dry-run without public markers.
 
@@ -345,9 +346,9 @@ def mark_post_published(
         cursor = connection.execute(
             """UPDATE posts
                SET status = ?, published_url = ?, published_at = ?, dry_run = ?,
-                   error = NULL
+                   error = ?
                WHERE id = ?""",
-            (new_status, public_url, public_timestamp, int(bool(dry_run)), post_id),
+            (new_status, public_url, public_timestamp, int(bool(dry_run)), error, post_id),
         )
         return cursor.rowcount > 0
 
@@ -514,6 +515,7 @@ def mark_comment_replied(
     *,
     status: object | None = None,
     dry_run: bool = False,
+    error: str | None = None,
 ) -> bool:
     """Record a reply, or a dry-run draft without a public ``replied_at``."""
 
@@ -528,13 +530,14 @@ def mark_comment_replied(
         cursor = connection.execute(
             """UPDATE comments
                SET reply_text = ?, replied_at = ?, status = ?, dry_run = ?,
-                   error = NULL
+                   error = ?
                WHERE id = ?""",
             (
                 _text(reply_text),
                 public_timestamp,
                 new_status,
                 int(bool(dry_run)),
+                error,
                 comment_id,
             ),
         )

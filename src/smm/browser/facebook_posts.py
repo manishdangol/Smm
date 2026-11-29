@@ -175,15 +175,16 @@ def post_id_from_url(url: str) -> str:
     return ""
 
 
-def best_effort_post_link(page: Any, settings: Any) -> tuple[str, str]:
+def best_effort_post_link(page: Any, settings: Any, *, settle: bool = True) -> tuple[str, str]:
     """Return ``(url, post_id)`` after publishing, without failing the publish."""
 
     url = str(getattr(page, "url", "") or "")
     post_id = post_id_from_url(url)
-    try:
-        page.wait_for_timeout(POST_SETTLE_MS)
-    except wait_errors() as exc:
-        logger.debug("Could not settle the page after publish: %s", exc)
+    if settle:
+        try:
+            page.wait_for_timeout(POST_SETTLE_MS)
+        except wait_errors() as exc:
+            logger.debug("Could not settle the page after publish: %s", exc)
     if not post_id:
         try:
             link = first_visible(
@@ -240,8 +241,27 @@ def publish_post(session: Any, settings: Any, draft: PostDraft) -> PublishResult
             f"Publish click failed: {exc}", attention_kind=AttentionKind.PUBLISH_FAILED
         ) from exc
 
-    url, post_id = best_effort_post_link(page, settings)
-    logger.info("Published Facebook post (post_id=%s or url=%s)", post_id or "unknown", url)
+    try:
+        page.wait_for_timeout(POST_SETTLE_MS)
+    except wait_errors() as exc:
+        logger.debug("Could not settle the page after publish: %s", exc)
+
+    check = inspect_page_state(page, settings)
+    if check.state is not PageState.READY:
+        raise FacebookFlowError(
+            f"Post-submit page not ready ({check.state.value}): {check.reason}",
+            attention_kind=check.attention_kind or AttentionKind.PUBLISH_FAILED,
+            page_state=check.state,
+        )
+
+    url, post_id = best_effort_post_link(page, settings, settle=False)
+    if not post_id:
+        raise FacebookFlowError(
+            "Published post could not be confirmed (no post ID/permalink found)",
+            attention_kind=AttentionKind.PUBLISH_FAILED,
+        )
+
+    logger.info("Published Facebook post (post_id=%s, url=%s)", post_id, url)
     return PublishResult(
         status=PostStatus.PUBLISHED,
         post_url=url,

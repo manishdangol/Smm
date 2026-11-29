@@ -77,18 +77,32 @@ RSS_XML = """<?xml version="1.0" encoding="utf-8"?>
 
 
 def test_fetch_feed_entries_reads_public_feed_without_article_scraping(mocker):
-    parsed = feedparser.parse(RSS_XML)
-    parse_mock = mocker.patch("smm.content.sources.feedparser.parse", return_value=parsed)
+    response = httpx.Response(200, content=RSS_XML.encode("utf-8"), request=httpx.Request("GET", "https://example.com/rss.xml"))
+    get_mock = mocker.patch("smm.content.sources.httpx.get", return_value=response)
+    parse_mock = mocker.patch("smm.content.sources.feedparser.parse", wraps=feedparser.parse)
 
     entries = fetch_feed_entries("https://example.com/rss.xml")
 
-    assert parse_mock.call_args.args == ("https://example.com/rss.xml",)
+    assert get_mock.call_args.args == ("https://example.com/rss.xml",)
+    assert get_mock.call_args.kwargs["timeout"] == 15.0
+    assert get_mock.call_args.kwargs["follow_redirects"] is True
+    assert parse_mock.called
     assert len(entries) == 1
     assert entries[0].title == "New free AI tool"
     assert entries[0].url == "https://example.com/free"
     assert entries[0].summary == "A free tool for prompts."
     assert entries[0].published_at == datetime(2026, 11, 29, 10, 0, tzinfo=UTC)
     assert entries[0].source_name == "Example AI News"
+
+
+def test_fetch_feed_entries_returns_empty_on_timeout(mocker):
+    mocker.patch("smm.content.sources.httpx.get", side_effect=httpx.TimeoutException("timed out"))
+    parse_mock = mocker.patch("smm.content.sources.feedparser.parse")
+
+    entries = fetch_feed_entries("https://example.com/rss.xml")
+
+    assert entries == []
+    parse_mock.assert_not_called()
 
 
 def test_discover_topics_normalizes_fields_and_keeps_attribution(mocker, settings, db):

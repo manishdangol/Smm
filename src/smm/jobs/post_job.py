@@ -232,7 +232,13 @@ def run_post_job(settings: Settings | None = None) -> RunResult:
             try:
                 publish = publish_post(session, active, draft)
             except (SelectorNotFound, FacebookFlowError, *wait_errors()) as exc:
-                mark_post_published(db, post_id, status=PostStatus.ERROR, dry_run=True)
+                mark_post_published(
+                    db,
+                    post_id,
+                    status=PostStatus.ERROR,
+                    dry_run=True,
+                    error=str(exc),
+                )
                 kind = _flow_error_kind(exc, session, active)
                 _alert(
                     active,
@@ -259,14 +265,25 @@ def run_post_job(settings: Settings | None = None) -> RunResult:
                 )
                 counts["published_posts"] += 1
             else:
-                mark_post_published(db, post_id, status=PostStatus.ERROR, dry_run=True)
+                error_detail = publish.error or f"publish returned {status.value}"
+                mark_post_published(
+                    db,
+                    post_id,
+                    status=PostStatus.ERROR,
+                    dry_run=True,
+                    error=error_detail,
+                )
                 counts["failed_posts"] += 1
                 _alert(
                     active,
                     db,
                     AttentionKind.PUBLISH_FAILED,
-                    f"Post publish returned {status.value}: {publish.error or 'no detail'}",
-                    {"topic_hash": draft.topic_hash, "content_hash": draft.content_hash},
+                    f"Post publish returned {status.value}: {error_detail}",
+                    {
+                        "topic_hash": draft.topic_hash,
+                        "content_hash": draft.content_hash,
+                        "error": error_detail,
+                    },
                     counts,
                 )
                 result.status = RunStatus.NEEDS_ATTENTION

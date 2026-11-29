@@ -263,7 +263,7 @@ def test_commands_report_missing_env_without_traceback(tmp_path, monkeypatch, ca
     assert "Traceback" not in output
 
 
-def test_install_schedule_rejects_out_of_range_comment_interval(mocker, capsys):
+def test_install_schedule_rejects_out_of_range_comment_interval(mocker, cli_settings, capsys):
     """Intervals outside the documented 15-20 minute band must be refused."""
 
     run = mocker.patch("smm.cli.subprocess.run")
@@ -273,7 +273,7 @@ def test_install_schedule_rejects_out_of_range_comment_interval(mocker, capsys):
     assert "15" in capsys.readouterr().out
 
 
-def test_install_schedule_rejects_wrong_number_of_post_times(mocker, capsys):
+def test_install_schedule_rejects_wrong_number_of_post_times(mocker, cli_settings, capsys):
     """The plan pins three post slots per day; other counts must be refused."""
 
     run = mocker.patch("smm.cli.subprocess.run")
@@ -283,7 +283,7 @@ def test_install_schedule_rejects_wrong_number_of_post_times(mocker, capsys):
     assert "3" in capsys.readouterr().out
 
 
-def test_install_schedule_invokes_windows_script_with_requested_times(mocker, capsys):
+def test_install_schedule_invokes_windows_script_with_requested_times(mocker, cli_settings, capsys):
     """install-schedule must hand the exact flags to the PowerShell helper."""
 
     completed = subprocess.CompletedProcess(
@@ -311,6 +311,35 @@ def test_install_schedule_invokes_windows_script_with_requested_times(mocker, ca
     assert "installed" in capsys.readouterr().out
 
 
+def test_install_schedule_converts_configured_timezone_to_host_local(mocker, cli_settings, capsys):
+    from datetime import UTC, datetime
+
+    class _FakeNow(datetime):
+        def astimezone(self, tz=None):
+            base = datetime(2026, 11, 29, 12, 0, tzinfo=UTC)
+            return base if tz is None else base.astimezone(tz)
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            if tz is None:
+                return _FakeNow(2026, 11, 29, 12, 0, tzinfo=UTC)
+            return datetime(2026, 11, 29, 12, 0, tzinfo=tz)
+
+    cli_settings.timezone = "Asia/Kathmandu"
+    completed = subprocess.CompletedProcess(args=[], returncode=0, stdout="ok", stderr="")
+    run = mocker.patch("smm.cli.subprocess.run", return_value=completed)
+    mocker.patch("smm.cli._dt.datetime", FakeDT)
+
+    assert cli_main(["install-schedule", "--times", "09:00,13:00,19:00"]) == 0
+    args = run.call_args.args[0]
+    # Asia/Kathmandu is UTC+5:45
+    assert args[args.index("-Times") + 1] == "03:15,07:15,13:15"
+    out = capsys.readouterr().out
+    assert "Asia/Kathmandu" in out
+    assert "host local" in out
+
+
 def test_help_lists_documented_commands_and_schedule_flags(capsys):
     """--help must expose the exact command and flag contract from the plan."""
 
@@ -330,6 +359,22 @@ def test_help_lists_documented_commands_and_schedule_flags(capsys):
     schedule_help = capsys.readouterr().out
     assert "--times" in schedule_help
     assert "--comment-interval" in schedule_help
+
+
+def test_doctor_reports_total_open_attention_items(mocker, cli_settings, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("DRY_RUN=true\n", encoding="utf-8")
+    init_db(cli_settings.db_path).close()
+    Path(cli_settings.browser_profile_dir).mkdir(parents=True, exist_ok=True)
+    mocker.patch("smm.cli.playwright_status", return_value=(True, "Playwright and Chromium ready"))
+    mocker.patch(
+        "smm.cli.list_open_attention",
+        return_value=[{"kind": "job_error", "message": f"m{i}"} for i in range(7)],
+    )
+
+    assert cli_main(["doctor"]) == 0
+    output = capsys.readouterr().out
+    assert "Open attention items (first 5 shown): 7" in output
 
 
 def test_install_tasks_script_registers_three_posts_and_one_comment_task(tmp_path, fake_schtasks):

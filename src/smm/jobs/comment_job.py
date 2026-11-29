@@ -323,7 +323,13 @@ def run_comment_job(settings: Settings | None = None) -> RunResult:
             try:
                 reply = reply_to_comment(session, active, comment, reply_text)
             except (SelectorNotFound, FacebookFlowError, *wait_errors()) as exc:
-                mark_comment_replied(db, comment_id, status=CommentStatus.ERROR, dry_run=True)
+                mark_comment_replied(
+                    db,
+                    comment_id,
+                    status=CommentStatus.ERROR,
+                    dry_run=True,
+                    error=str(exc),
+                )
                 kind = _flow_error_kind(exc, session, active)
                 _alert(
                     active,
@@ -357,20 +363,22 @@ def run_comment_job(settings: Settings | None = None) -> RunResult:
                 )
                 counts["replies"] += 1
             else:
+                error_detail = reply.error or reply.status.value
                 mark_comment_replied(
                     db,
                     comment_id,
                     reply_text=reply_text,
                     status=CommentStatus.ERROR,
                     dry_run=True,
+                    error=error_detail,
                 )
                 counts["reply_failed"] += 1
                 _alert(
                     active,
                     db,
                     AttentionKind.JOB_ERROR,
-                    f"Reply failed for {comment.fingerprint}: {reply.error or reply.status.value}",
-                    {"fingerprint": comment.fingerprint},
+                    f"Reply failed for {comment.fingerprint}: {error_detail}",
+                    {"fingerprint": comment.fingerprint, "error": error_detail},
                     counts,
                 )
                 result.status = RunStatus.NEEDS_ATTENTION

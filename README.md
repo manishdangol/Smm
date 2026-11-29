@@ -60,7 +60,10 @@ Set at least `OPENAI_API_KEY` and `FACEBOOK_PAGE_URL` (the real page URL you wil
 create). Keep `DRY_RUN=true`. The copied template loads as-is: `NEWS_FEEDS` is
 commented out so the curated defaults apply. To override it, use a JSON list, e.g.
 `NEWS_FEEDS=["https://openai.com/news/rss.xml"]`. The timezone is an explicit
-`Asia/Kathmandu` default and is never guessed at runtime.
+`Asia/Kathmandu` default and is never guessed at runtime. `POST_TIMES` and
+`COMMENT_SCAN_MINUTES` come from settings; `smm install-schedule` converts
+configured post times from `TIMEZONE` to the host PC's local time before
+registering Windows tasks.
 
 ### 3. Initialize state and do the manual page setup
 
@@ -180,13 +183,16 @@ Both register four tasks in Windows Task Scheduler:
 
 | Task name | Schedule |
 | --- | --- |
-| `SMM-Post-1` | Daily at 09:00 |
-| `SMM-Post-2` | Daily at 13:00 |
-| `SMM-Post-3` | Daily at 19:00 |
-| `SMM-Comments` | Every 20 minutes |
+| `SMM-Post-1` | Daily at configured post slot 1 |
+| `SMM-Post-2` | Daily at configured post slot 2 |
+| `SMM-Post-3` | Daily at configured post slot 3 |
+| `SMM-Comments` | Every configured comment interval |
 
-The comment interval accepts 15–20 minutes; times are three `HH:MM` slots. Tasks
-run with working directory `C:\Users\Manish Dangol\SMM` and call
+`POST_TIMES` and `COMMENT_SCAN_MINUTES` default from `.env` settings. Post times
+are interpreted in `TIMEZONE` and converted to host local time by
+`smm install-schedule` before being passed to Task Scheduler. The comment
+interval accepts 15–20 minutes; times are three `HH:MM` slots. Tasks run with
+working directory `C:\Users\Manish Dangol\SMM` and call
 `.venv\Scripts\python -m smm run-post` / `run-comments`. `StartWhenAvailable` is
 false, so missed slots are skipped instead of replayed as a catch-up burst. The
 cross-process lock means an overlapping run waits briefly and then skips.

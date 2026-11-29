@@ -9,13 +9,16 @@ safety stops, or errored runs.
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import os
 import sqlite3
 import subprocess
 from collections.abc import Sequence
+from datetime import UTC, timedelta, timezone
 from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from smm.browser.session import launch_browser
 from smm.config import load_settings
@@ -35,9 +38,28 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 __all__ = ["cli_main", "main", "playwright_status"]
 
 
-def build_parser() -> argparse.ArgumentParser:
+def _configured_post_times(settings: Any | None) -> str:
+    if settings is None:
+        return DEFAULT_POST_TIMES
+    raw = str(getattr(settings, "post_times", "") or "").strip()
+    return raw or DEFAULT_POST_TIMES
+
+
+def _configured_comment_interval(settings: Any | None) -> int:
+    if settings is None:
+        return DEFAULT_COMMENT_INTERVAL
+    value = getattr(settings, "comment_scan_minutes", DEFAULT_COMMENT_INTERVAL)
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return DEFAULT_COMMENT_INTERVAL
+
+
+def build_parser(settings: Any | None = None) -> argparse.ArgumentParser:
     """Build the documented subcommand parser (also used by ``--help``)."""
 
+    post_times = _configured_post_times(settings)
+    comment_interval = _configured_comment_interval(settings)
     parser = argparse.ArgumentParser(
         prog="smm",
         description="Local, dry-run-safe Facebook AI page manager (Windows).",
@@ -56,19 +78,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     install.add_argument(
         "--times",
-        default=DEFAULT_POST_TIMES,
+        default=post_times,
         metavar="HH:MM,HH:MM,HH:MM",
-        help=f"Three daily post times (default: {DEFAULT_POST_TIMES})",
+        help=(
+            f"Three daily post times in configured timezone "
+            f"(default from settings: {post_times})"
+        ),
     )
     install.add_argument(
         "--comment-interval",
         type=int,
-        default=DEFAULT_COMMENT_INTERVAL,
+        default=comment_interval,
         metavar="MINUTES",
         help=(
             "Comment scan interval in minutes "
-            f"({MIN_COMMENT_INTERVAL}-{MAX_COMMENT_INTERVAL}, default: "
-            f"{DEFAULT_COMMENT_INTERVAL})"
+            f"({MIN_COMMENT_INTERVAL}-{MAX_COMMENT_INTERVAL}, default from settings: "
+            f"{comment_interval})"
         ),
     )
     return parser
@@ -145,7 +170,7 @@ def _database_status(path: str | Path) -> tuple[bool, str]:
 def _parse_times(raw: str) -> list[str] | None:
     """Validate exactly three ``HH:MM`` slots; return ``None`` for bad input."""
 
-    times = [item.strip() for item in raw.split(",")]
+    times = [item.strip() for item in raw.split(",") if item.strip()]
     if len(times) != 3:
         return None
     for value in times:
@@ -159,6 +184,33 @@ def _parse_times(raw: str) -> list[str] | None:
         if int(value[:2]) > 23 or int(value[3:]) > 59:
             return None
     return times
+
+
+def _convert_times_to_host_local(times: list[str], timezone_name: str) -> list[str]:
+    """Convert HH:MM times from configured timezone to host local time.
+
+    The Windows Task Scheduler runs in host local time. We convert from the
+    explicit configured timezone (default Asia/Kathmandu) so operators on a PC
+    in another timezone still get the intended schedule.
+    """
+
+    try:
+        source_tz = ZoneInfo(timezone_name)
+    except ZoneInfoNotFoundError as exc:
+        if timezone_name == "Asia/Kathmandu":
+            source_tz = timezone(timedelta(hours=5, minutes=45))
+        else:
+            raise ValueError(f"Unknown timezone: {timezone_name}") from exc
+
+    host_tz = _dt.datetime.now().astimezone().tzinfo or UTC
+    today = _dt.datetime.now(source_tz).date()
+    converted: list[str] = []
+    for value in times:
+        hour, minute = (int(part) for part in value.split(":"))
+        local_dt = _dt.datetime(today.year, today.month, today.day, hour, minute, tzinfo=source_tz)
+        host_dt = local_dt.astimezone(host_tz)
+        converted.append(host_dt.strftime("%H:%M"))
+    return converted
 
 
 def _init_db(settings: Any) -> int:
@@ -187,8 +239,29 @@ def _setup_login(settings: Any) -> int:
     try:
         session.page.goto(settings.facebook_page_url, wait_until="domcontentloaded")
         try:
-            input("Press Enter after login/page setup to close and save the profile: ")
-        except EOFError:
+            import threading
+
+            done = threading.Event()
+
+            def _wait_for_enter() -> None:
+                try:
+                    input("Press Enter after login/page setup to close and save the profile: ")
+                except EOFError:
+                    pass
+                finally:
+                    done.set()
+
+            waiter = threading.Thread(target=_wait_for_enter, daemon=True)
+            waiter.start()
+            while not done.wait(timeout=1.0):
+                try:
+                    if session.page.is_closed():
+                        print("Browser closed; saving the profile.")
+                        done.set()
+                        break
+                except Exception:  # noqa: BLE001 - browser may be closing
+                    break
+        except Exception:  # noqa: BLE001 - input may be unavailable
             print("Input closed; saving the profile and closing the browser.")
     except Exception as exc:  # noqa: BLE001 - report browser failures without a traceback
         print(f"ERROR: browser setup failed: {exc}")
@@ -256,8 +329,12 @@ def _doctor(settings: Any) -> int:
 
     if db_ok:
         try:
-            open_items = list_open_attention(settings.db_path, limit=5)
-            print(f"Open attention items: {len(open_items)}")
+            open_items = list_open_attention(settings.db_path)
+            shown = open_items[:5]
+            suffix = " (first 5 shown)" if len(open_items) > 5 else ""
+            print(f"Open attention items{suffix}: {len(open_items)}")
+            for item in shown:
+                print(f"  - [{item['kind']}] {item['message']}")
         except Exception as exc:  # noqa: BLE001 - doctor must stay usable
             print(f"Open attention items: unavailable ({exc})")
     attention_file = Path(settings.attention_file)
@@ -267,10 +344,11 @@ def _doctor(settings: Any) -> int:
     return 0 if healthy else 1
 
 
-def _install_schedule(times: str, comment_interval: int) -> int:
+def _install_schedule(settings: Any, times: str, comment_interval: int) -> int:
     """Validate flags, then delegate task registration to the PowerShell helper."""
 
-    if _parse_times(times) is None:
+    parsed_times = _parse_times(times)
+    if parsed_times is None:
         print("ERROR: --times must contain exactly 3 HH:MM values, e.g. 09:00,13:00,19:00")
         return 1
     if not MIN_COMMENT_INTERVAL <= comment_interval <= MAX_COMMENT_INTERVAL:
@@ -280,10 +358,18 @@ def _install_schedule(times: str, comment_interval: int) -> int:
         )
         return 1
 
+    timezone_name = str(getattr(settings, "timezone", "Asia/Kathmandu") or "Asia/Kathmandu")
+    try:
+        host_times = _convert_times_to_host_local(parsed_times, timezone_name)
+    except ValueError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+
     script = REPO_ROOT / "scripts" / "install_tasks.ps1"
     if not script.exists():
         print(f"ERROR: scheduler installer not found: {script}")
         return 1
+    host_times_arg = ",".join(host_times)
     command = [
         "powershell.exe",
         "-NoProfile",
@@ -292,10 +378,13 @@ def _install_schedule(times: str, comment_interval: int) -> int:
         "-File",
         str(script),
         "-Times",
-        times,
+        host_times_arg,
         "-CommentInterval",
         str(comment_interval),
     ]
+    print(
+        f"Configured post times ({timezone_name}): {','.join(parsed_times)} -> host local: {host_times_arg}"
+    )
     try:
         completed = subprocess.run(
             command,
@@ -321,22 +410,41 @@ def _install_schedule(times: str, comment_interval: int) -> int:
 def cli_main(argv: Sequence[str] | None = None) -> int:
     """Run one CLI command and return its process exit code."""
 
-    parser = build_parser()
+    raw_args = list(argv) if argv is not None else None
+    pre_parser = argparse.ArgumentParser(add_help=False)
+    pre_parser.add_argument("command", nargs="?")
+    pre_args, _ = pre_parser.parse_known_args(raw_args)
+    wants_help = any(arg in {"-h", "--help"} for arg in (raw_args or []))
+
+    settings: Any | None = None
+    if not wants_help:
+        try:
+            settings = load_settings()
+        except Exception as exc:  # noqa: BLE001 - config errors need an operator message
+            if pre_args.command == "install-schedule":
+                settings = None
+            else:
+                print(f"ERROR: could not load settings: {exc}")
+                print("Copy .env.example to .env and set OPENAI_API_KEY and FACEBOOK_PAGE_URL.")
+                return 1
+
+    parser = build_parser(settings)
     try:
-        args = parser.parse_args(argv)
+        args = parser.parse_args(raw_args)
     except SystemExit as exc:
         return int(exc.code or 0)
 
     if args.command == "install-schedule":
-        return _install_schedule(args.times, args.comment_interval)
+        if settings is None:
+            try:
+                settings = load_settings()
+            except Exception as exc:  # noqa: BLE001
+                print(f"ERROR: could not load settings: {exc}")
+                print("Copy .env.example to .env and set OPENAI_API_KEY and FACEBOOK_PAGE_URL.")
+                return 1
+        return _install_schedule(settings, args.times, args.comment_interval)
 
-    try:
-        settings = load_settings()
-    except Exception as exc:  # noqa: BLE001 - config errors need an operator message
-        print(f"ERROR: could not load settings: {exc}")
-        print("Copy .env.example to .env and set OPENAI_API_KEY and FACEBOOK_PAGE_URL.")
-        return 1
-
+    assert settings is not None
     if args.command == "init-db":
         return _init_db(settings)
     if args.command == "setup-login":

@@ -62,9 +62,11 @@ def build_fingerprint(
 ) -> str:
     """Stable dedupe key: comment ID/permalink when available, else content.
 
-    The fallback hashes normalized post + author + text + the UTC day window.
-    A day window (rather than a second-level timestamp) keeps a comment that
-    lacks a visible timestamp from being replied to twice on later scans.
+    The fallback hashes normalized post + author + text. The day window is
+    intentionally omitted: if Facebook exposes neither permalink nor timestamp,
+    the same comment scanned across midnight must still map to the same
+    fingerprint to avoid duplicate public replies. The small tradeoff is that
+    identical same-author comments on the same post may be deduped together.
     """
 
     comment_id = _comment_id(permalink)
@@ -72,8 +74,7 @@ def build_fingerprint(
         return hashlib.sha256(f"fb-comment:{comment_id}".encode()).hexdigest()
     if permalink:
         return hashlib.sha256(f"fb-permalink:{permalink}".encode()).hexdigest()
-    window = (seen_at or _now_iso())[:10]
-    raw = "|".join((post_url, author.casefold(), _normalise(text), window))
+    raw = "|".join((post_url, author.casefold(), _normalise(text)))
     return "fb:" + hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -255,6 +256,36 @@ def _find_comment_item(
     )
 
 
+def _reply_visible(page: Any, comment: CommentCandidate, reply_text: str, timeout_ms: int) -> bool:
+    """Best-effort confirmation that the submitted reply is visible on the page."""
+
+    needle = _normalise(reply_text)
+    if not needle:
+        return False
+    try:
+        items = all_visible(
+            page,
+            fb_selectors.COMMENT_ITEM_CANDIDATES,
+            timeout_ms=max(300, min(timeout_ms, 2_000)),
+        )
+    except fb_selectors.SelectorNotFound:
+        return False
+    comment_text = _normalise(comment.text)
+    comment_author = _normalise(comment.author)
+    for item in items:
+        try:
+            text = _normalise(str(item.inner_text() or ""))
+        except fb_selectors.wait_errors():
+            continue
+        if needle not in text:
+            continue
+        if comment_text and comment_text in text and comment_author and comment_author in text:
+            # This is likely the original comment row, not the reply.
+            continue
+        return True
+    return False
+
+
 def _reply_input(item: Any, timeout_ms: int) -> Any:
     """Open the reply box if needed, then return its visible input."""
 
@@ -412,6 +443,23 @@ def reply_to_comment(
         page.wait_for_timeout(browser_timeout_ms(settings) // 10)
     except fb_selectors.wait_errors() as exc:
         logger.debug("Could not settle the page after reply: %s", exc)
+
+    from smm.browser.session import PageState, inspect_page_state
+
+    check = inspect_page_state(page, settings)
+    if check.state is not PageState.READY:
+        raise FacebookFlowError(
+            f"Reply-submit page not ready ({check.state.value}): {check.reason}",
+            attention_kind=check.attention_kind or AttentionKind.JOB_ERROR,
+            page_state=check.state,
+        )
+
+    if not _reply_visible(page, comment, text, timeout):
+        raise FacebookFlowError(
+            "Reply could not be confirmed after submit",
+            attention_kind=AttentionKind.JOB_ERROR,
+        )
+
     url = str(getattr(page, "url", "") or "") or comment.permalink
     logger.info("Posted a public reply for comment %s", comment.fingerprint or comment.permalink)
     return ReplyResult(

@@ -21,6 +21,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import feedparser
 import httpx
 
+FEED_TIMEOUT_SECONDS = 15.0
+
 from smm.db import has_recent_post
 from smm.models import TopicCandidate
 
@@ -169,10 +171,22 @@ def _entry_datetime(item: object) -> datetime | None:
     return _as_utc(item.get("published") or item.get("updated"))  # type: ignore[attr-defined]
 
 
-def fetch_feed_entries(feed_url: str) -> list[FeedEntry]:
+def fetch_feed_entries(feed_url: str, *, timeout: float = FEED_TIMEOUT_SECONDS) -> list[FeedEntry]:
     """Read one public RSS/Atom feed; never fetch the linked article bodies."""
 
-    parsed = feedparser.parse(feed_url)
+    try:
+        response = httpx.get(
+            str(feed_url),
+            timeout=timeout,
+            follow_redirects=True,
+            headers={"Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"},
+        )
+        response.raise_for_status()
+    except httpx.HTTPError as exc:
+        logger.warning("Topic feed fetch failed (%s): %s", feed_url, exc)
+        return []
+
+    parsed = feedparser.parse(response.content)
     source_name = str(parsed.feed.get("title", "")).strip() or str(feed_url)
     entries: list[FeedEntry] = []
     for item in parsed.entries[:FEED_ENTRY_LIMIT]:

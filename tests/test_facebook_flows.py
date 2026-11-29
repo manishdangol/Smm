@@ -256,6 +256,42 @@ def test_publish_post_submit_failure_is_publish_failed(mocker, settings, session
     assert exc_info.value.attention_kind == AttentionKind.PUBLISH_FAILED
 
 
+def test_publish_post_live_fails_closed_when_no_confirmed_post_id(mocker, settings, session, page, draft):
+    from smm.browser.facebook_posts import FacebookFlowError, publish_post
+
+    settings.dry_run = False
+    submit = _locator(mocker)
+    submit.click.side_effect = lambda **kwargs: setattr(page, "url", settings.facebook_page_url)
+    page.registry[fb.POST_SUBMIT_CANDIDATES[0]] = submit
+    for selector in fb.POST_PERMALINK_CANDIDATES:
+        page.registry[selector] = page.new_locator(visible=False)
+
+    with pytest.raises(FacebookFlowError) as exc_info:
+        publish_post(session, settings, draft)
+
+    assert exc_info.value.attention_kind == AttentionKind.PUBLISH_FAILED
+    assert "could not be confirmed" in str(exc_info.value).lower()
+
+
+def test_publish_post_live_fails_closed_on_post_submit_checkpoint(mocker, settings, session, page, draft):
+    from smm.browser.facebook_posts import FacebookFlowError, publish_post
+
+    settings.dry_run = False
+    submit = _locator(mocker)
+
+    def _click(**kwargs):
+        page.url = "https://www.facebook.com/checkpoint/"
+        page.content.return_value = "Confirm your identity"
+
+    submit.click.side_effect = _click
+    page.registry[fb.POST_SUBMIT_CANDIDATES[0]] = submit
+
+    with pytest.raises(FacebookFlowError) as exc_info:
+        publish_post(session, settings, draft)
+
+    assert exc_info.value.attention_kind == AttentionKind.CHECKPOINT
+
+
 # --- Reply -----------------------------------------------------------------
 
 
@@ -282,12 +318,50 @@ def test_reply_to_comment_live_submits_and_returns_replied(mocker, settings, ses
 
     settings.dry_run = False
     item, item_registry = _comment_item(mocker, text=comment.text)
-    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [item]
+    reply_row, _ = _comment_item(mocker, text="Thanks!", author="Page")
+    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [item, reply_row]
 
     result = reply_to_comment(session, settings, comment, "Thanks!")
 
     assert result.status == "replied"
     item_registry[fb.COMMENT_SUBMIT_CANDIDATES[0]].click.assert_called_once()
+
+
+def test_reply_to_comment_live_fails_closed_when_reply_not_confirmed(mocker, settings, session, page, comment):
+    from smm.browser.facebook_comments import FacebookFlowError, reply_to_comment
+
+    settings.dry_run = False
+    item, _ = _comment_item(mocker, text=comment.text)
+    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [item]
+
+    with pytest.raises(FacebookFlowError) as exc_info:
+        reply_to_comment(session, settings, comment, "Thanks!")
+
+    assert exc_info.value.attention_kind == AttentionKind.JOB_ERROR
+    assert "could not be confirmed" in str(exc_info.value).lower()
+
+
+def test_reply_to_comment_live_fails_closed_on_post_submit_checkpoint(mocker, settings, session, page, comment):
+    from smm.browser.facebook_comments import FacebookFlowError, reply_to_comment
+
+    settings.dry_run = False
+    item, item_registry = _comment_item(mocker, text=comment.text)
+    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [item]
+
+    def _click(**kwargs):
+        page.url = "https://www.facebook.com/checkpoint/"
+        page.content.return_value = "Confirm your identity"
+
+    submit = item_registry.get(fb.COMMENT_SUBMIT_CANDIDATES[0])
+    if submit is None:
+        submit = _locator(mocker)
+        item_registry[fb.COMMENT_SUBMIT_CANDIDATES[0]] = submit
+    submit.click.side_effect = _click
+
+    with pytest.raises(FacebookFlowError) as exc_info:
+        reply_to_comment(session, settings, comment, "Thanks!")
+
+    assert exc_info.value.attention_kind == AttentionKind.CHECKPOINT
 
 
 def test_reply_opens_reply_box_when_input_starts_hidden(mocker, settings, session, page, comment):
@@ -509,6 +583,26 @@ def test_scan_fallback_fingerprint_is_stable_for_same_comment(mocker, settings, 
 
     assert len(found) == 1
     assert found[0].fingerprint.startswith("fb:")
+
+
+def test_scan_fallback_fingerprint_is_stable_across_midnight(mocker, settings, session, page):
+    from smm.browser.facebook_comments import scan_recent_comments
+
+    first = _thread(
+        mocker,
+        post_href="/testpage/posts/100",
+        comments=[{"text": "Hello", "author": "Alice", "time_text": "2026-11-29T23:59:59+00:00"}],
+    )
+    second = _thread(
+        mocker,
+        post_href="/testpage/posts/100",
+        comments=[{"text": "Hello", "author": "Alice", "time_text": "2026-11-30T00:01:00+00:00"}],
+    )
+    page.locator(fb.COMMENT_THREAD_CANDIDATES[0]).all.return_value = [first, second]
+
+    found = scan_recent_comments(session, settings)
+
+    assert len(found) == 1
 
 
 def test_scan_respects_recent_post_scan_count(mocker, settings, session, page):
