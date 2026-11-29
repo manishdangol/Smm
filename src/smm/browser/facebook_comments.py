@@ -11,9 +11,10 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
+import time
 from datetime import UTC, datetime
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from smm.browser import selectors as fb_selectors
 from smm.browser.facebook_posts import (
@@ -89,26 +90,90 @@ def _parse_time(value: str) -> str:
     return parsed.astimezone(UTC).isoformat(timespec="seconds")
 
 
-def all_visible(page: Any, candidates: tuple[str, ...], timeout_ms: int) -> list[Any]:
-    """Return every element for the first candidate that becomes visible."""
+def all_visible(root: Any, candidates: tuple[str, ...], timeout_ms: int) -> list[Any]:
+    """Wait for and return every element of the first visible candidate.
 
+    Comments are injected asynchronously, so a bare ``locator.all()`` right
+    after navigation/expand can report zero rows even when they exist. Probing
+    in rounds mirrors ``first_visible``: every candidate gets a bounded wait,
+    and a later DOM update still gets another chance within the deadline.
+    """
+
+    candidate_list = tuple(candidates)
+    if not candidate_list:
+        raise fb_selectors.SelectorNotFound("No selector candidates were provided")
+    deadline = time.monotonic() + max(0, timeout_ms) / 1000
+    floor_probe_ms = min(100, fb_selectors.MAX_SELECTOR_PROBE_MS)
     attempted: dict[str, str] = {}
-    per_candidate = max(50, timeout_ms // max(1, len(candidates)))
-    for selector in candidates:
-        locator = page.locator(selector)
-        try:
-            locator.first.wait_for(state="visible", timeout=per_candidate)
-        except fb_selectors.wait_errors() as exc:
-            attempted[selector] = str(exc)
-            continue
-        items = list(locator.all())
-        if items:
-            return items
-        attempted[selector] = "matched but no elements were returned"
+    first_round = True
+    while True:
+        for selector in candidate_list:
+            remaining_ms = int(max(0.0, deadline - time.monotonic()) * 1000)
+            if remaining_ms <= 0 and not first_round:
+                continue
+            if remaining_ms <= 0:
+                probe_ms = floor_probe_ms
+            elif first_round:
+                probe_ms = min(
+                    fb_selectors.MAX_SELECTOR_PROBE_MS, max(remaining_ms, floor_probe_ms)
+                )
+            else:
+                probe_ms = min(fb_selectors.MAX_SELECTOR_PROBE_MS, remaining_ms)
+            locator = root.locator(selector)
+            try:
+                locator.first.wait_for(state="visible", timeout=probe_ms)
+            except fb_selectors.wait_errors() as exc:
+                attempted[selector] = str(exc)
+                continue
+            items = list(locator.all())
+            if items:
+                return items
+            attempted[selector] = "matched but no elements were returned"
+        first_round = False
+        if time.monotonic() >= deadline:
+            break
     detail = "; ".join(f"{selector} ({error})" for selector, error in attempted.items())
     raise fb_selectors.SelectorNotFound(
         "No visible Facebook element matched candidates: " + detail
     )
+
+
+def _normalise_permalink(value: str) -> str:
+    """Compare permalinks by host/path/query, ignoring scheme and www."""
+
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    split = urlsplit(raw)
+    host = split.netloc.lower().removeprefix("www.")
+    return f"{host}{split.path.lower().rstrip('/')}?{split.query.lower()}"
+
+
+def _has_empty_comments_indicator(thread: Any, timeout_ms: int) -> bool:
+    """Only an explicit 'no comments' UI state justifies an empty thread."""
+
+    try:
+        fb_selectors.first_visible(
+            thread,
+            fb_selectors.COMMENT_EMPTY_CANDIDATES,
+            timeout_ms=max(50, min(timeout_ms, 300)),
+        )
+    except fb_selectors.SelectorNotFound:
+        return False
+    return True
+
+
+def _author_and_text(item: Any) -> tuple[str, str]:
+    """Extract author and body, stripping an author prefix only when verified."""
+
+    text = _optional_text(item, fb_selectors.COMMENT_BODY_CANDIDATES)
+    if not text:
+        text = _locator_text(item)
+    verified = _optional_text(item, fb_selectors.COMMENT_AUTHOR_VERIFIED_CANDIDATES)
+    author = verified or _optional_text(item, fb_selectors.COMMENT_AUTHOR_CANDIDATES)
+    if verified and text.startswith(verified):
+        text = text[len(verified) :].strip(" \t\r\n-:")
+    return author, text
 
 
 def _locator_text(locator: Any) -> str:
@@ -143,43 +208,50 @@ def _optional_href(root: Any, candidates: tuple[str, ...]) -> str:
     return ""
 
 
-def _optional_items(root: Any, candidates: tuple[str, ...]) -> list[Any]:
-    for selector in candidates:
-        try:
-            items = list(root.locator(selector).all())
-        except fb_selectors.wait_errors() as exc:
-            logger.debug("No comment items for %s: %s", selector, exc)
-            continue
-        if items:
-            return items
-    return []
+def _find_comment_item(
+    page: Any, comment: CommentCandidate, timeout_ms: int, *, page_url: str = ""
+) -> Any:
+    """Uniquely locate a comment row using text plus author/permalink checks.
 
-
-def _find_comment_item(page: Any, comment: CommentCandidate, timeout_ms: int) -> Any:
-    """Locate the comment row to reply to, matching visible text."""
+    Matching on body text alone is unsafe: two people can write the same short
+    comment on one post. Any ambiguity raises ``SelectorNotFound`` rather than
+    replying publicly to the wrong person.
+    """
 
     needle = _normalise(comment.text)
-    attempted: dict[str, str] = {}
-    for selector in fb_selectors.COMMENT_ITEM_CANDIDATES:
+    wanted_author = _normalise(comment.author)
+    wanted_permalink = _normalise_permalink(comment.permalink)
+    items = all_visible(page, fb_selectors.COMMENT_ITEM_CANDIDATES, timeout_ms)
+    matches: list[Any] = []
+    for item in items:
         try:
-            items = list(page.locator(selector).all())
+            body = str(item.inner_text() or "")
         except fb_selectors.wait_errors() as exc:
-            logger.debug("Could not list comments for %s: %s", selector, exc)
-            attempted[selector] = str(exc)
+            logger.debug("Could not read a comment row: %s", exc)
             continue
-        for item in items:
-            try:
-                item.wait_for(state="visible", timeout=min(300, timeout_ms))
-                body = str(item.inner_text() or "")
-            except fb_selectors.wait_errors() as exc:
-                logger.debug("Could not read a comment row: %s", exc)
-                continue
-            if needle and needle in _normalise(body):
-                return item
-        attempted[selector] = "no visible comment matched the text"
-    detail = "; ".join(f"{selector} ({reason})" for selector, reason in attempted.items())
+        row_author, row_text = _author_and_text(item)
+        if not needle or needle not in _normalise(row_text or body):
+            continue
+        observed_author = _normalise(row_author)
+        if wanted_author and observed_author and wanted_author != observed_author:
+            continue
+        href = _optional_href(item, fb_selectors.COMMENT_PERMALINK_CANDIDATES)
+        if href.startswith("/"):
+            href = urljoin(page_url, href)
+        observed_permalink = _normalise_permalink(href)
+        if wanted_permalink and observed_permalink and wanted_permalink != observed_permalink:
+            continue
+        matches.append(item)
+
+    if len(matches) == 1:
+        return matches[0]
+    detail = (
+        f"{len(matches)} visible rows matched text/author/permalink"
+        if matches
+        else "no visible row matched text/author/permalink"
+    )
     raise fb_selectors.SelectorNotFound(
-        f"No visible comment row for fingerprint {comment.fingerprint}: " + detail
+        f"Could not uniquely locate comment {comment.fingerprint}: {detail}"
     )
 
 
@@ -192,21 +264,17 @@ def _reply_input(item: Any, timeout_ms: int) -> Any:
         ).click()
     except fb_selectors.SelectorNotFound:
         logger.debug("No reply-open control; the reply box may already be visible")
+    except fb_selectors.wait_errors() as exc:
+        raise FacebookFlowError(
+            f"Could not open the reply box: {exc}", attention_kind=AttentionKind.JOB_ERROR
+        ) from exc
     return fb_selectors.first_visible(
         item, fb_selectors.COMMENT_INPUT_CANDIDATES, timeout_ms=timeout_ms
     )
 
 
 def _extract_comment(item: Any, *, post_url: str, page_url: str, now: str) -> CommentCandidate | None:
-    text = _optional_text(item, fb_selectors.COMMENT_BODY_CANDIDATES)
-    if not text:
-        text = _locator_text(item)
-    if not text:
-        return None
-
-    author = _optional_text(item, fb_selectors.COMMENT_AUTHOR_CANDIDATES)
-    if author and text.startswith(author):
-        text = text[len(author) :].strip(" \t\r\n-:")
+    author, text = _author_and_text(item)
     if not text:
         return None
 
@@ -246,17 +314,36 @@ def scan_recent_comments(session: Any, settings: Any) -> list[CommentCandidate]:
     seen_content: set[str] = set()
 
     for thread in threads[:limit]:
+        expand_missing = False
         try:
             fb_selectors.first_visible(
                 thread, fb_selectors.COMMENT_EXPAND_CANDIDATES, timeout_ms=min(600, timeout)
             ).click()
-        except fb_selectors.SelectorNotFound:
-            # A post with no comments has no expand control; items may already
-            # be visible, so this is an optional UI state, not a job failure.
-            logger.debug("No comments expand control on a recent post")
+        except fb_selectors.SelectorNotFound as exc:
+            expand_missing = True
+            logger.debug("No comments expand control: %s", exc)
+        except fb_selectors.wait_errors() as exc:
+            raise FacebookFlowError(
+                f"Could not expand comments: {exc}", attention_kind=AttentionKind.JOB_ERROR
+            ) from exc
+
         href = _optional_href(thread, fb_selectors.POST_PERMALINK_CANDIDATES)
         post_url = urljoin(page_url, href) if href else page_url
-        for item in _optional_items(thread, fb_selectors.COMMENT_ITEM_CANDIDATES):
+        try:
+            items = all_visible(thread, fb_selectors.COMMENT_ITEM_CANDIDATES, timeout)
+        except fb_selectors.SelectorNotFound as exc:
+            if _has_empty_comments_indicator(thread, timeout):
+                logger.debug("Explicit empty comments state: %s", exc)
+                continue
+            if expand_missing:
+                raise fb_selectors.SelectorNotFound(
+                    "Comments expand control missing and no comment rows visible: " + str(exc)
+                ) from exc
+            raise
+        if expand_missing:
+            logger.debug("Comment rows were already visible without an expand control")
+
+        for item in items:
             candidate = _extract_comment(item, post_url=post_url, page_url=page_url, now=now)
             if candidate is None or not candidate.fingerprint:
                 continue
@@ -293,7 +380,8 @@ def reply_to_comment(
     target = comment.post_url or str(getattr(settings, "facebook_page_url", "") or "")
     page = prepare_page(session, settings, url=target)
     timeout = selector_timeout_ms(settings)
-    item = _find_comment_item(page, comment, timeout)
+    page_url = str(getattr(page, "url", "") or "")
+    item = _find_comment_item(page, comment, timeout, page_url=page_url)
     input_locator = _reply_input(item, timeout)
     try:
         input_locator.fill(text)

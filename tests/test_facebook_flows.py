@@ -28,6 +28,13 @@ def page(mocker, settings):
     fake.locator.side_effect = locator
     fake.registry = registry
     fake.new_locator = lambda **kwargs: _locator(mocker, **kwargs)
+
+    def goto(target, **kwargs):
+        # Model Playwright navigation unless a test has pinned a challenge URL.
+        if fake.url == settings.facebook_page_url:
+            fake.url = target
+
+    fake.goto.side_effect = goto
     return fake
 
 
@@ -116,6 +123,36 @@ def _thread(mocker, *, post_href="", comments=()):
     return thread
 
 
+def _delayed_thread(mocker, *, comments):
+    """A thread whose comment rows appear only on the second visibility probe."""
+
+    thread = _thread(mocker, comments=comments)
+    for selector in fb.COMMENT_ITEM_CANDIDATES:
+        thread.locator(selector).wait_for.side_effect = [
+            fb.BrowserWaitTimeout("comments not rendered yet"),
+            None,
+        ]
+    return thread
+
+
+def _empty_thread(mocker, *, explicit_empty: bool):
+    """A thread with no expand control and, optionally, an explicit empty state."""
+
+    thread = _locator(mocker)
+    child_locator, _registry = _child_locator(mocker)
+    thread.locator.side_effect = child_locator
+    for selector in fb.COMMENT_ITEM_CANDIDATES:
+        locator = child_locator(selector)
+        locator.wait_for.side_effect = fb.BrowserWaitTimeout("no comment rows")
+        locator.all.return_value = []
+    for selector in fb.COMMENT_EXPAND_CANDIDATES:
+        child_locator(selector).wait_for.side_effect = fb.BrowserWaitTimeout("no expand control")
+    if not explicit_empty:
+        for selector in fb.COMMENT_EMPTY_CANDIDATES:
+            child_locator(selector).wait_for.side_effect = fb.BrowserWaitTimeout("no empty state")
+    return thread
+
+
 def test_flow_results_accept_string_statuses_from_job_layer():
     from smm.models import PublishResult, ReplyResult
 
@@ -141,6 +178,7 @@ def test_publish_post_dry_run_does_not_click_publish(mocker, settings, session, 
     composer = page.registry[fb.POST_COMPOSER_CANDIDATES[0]]
     composer.fill.assert_called_once_with(draft.text)
     for selector in fb.POST_SUBMIT_CANDIDATES:
+        assert selector not in page.registry, f"dry run looked up submit selector {selector}"
         if selector in page.registry:
             page.registry[selector].click.assert_not_called()
     page.click.assert_not_called()
@@ -233,6 +271,7 @@ def test_reply_to_comment_dry_run_does_not_submit(mocker, settings, session, pag
     assert result.reply_url == ""
     item_registry[fb.COMMENT_INPUT_CANDIDATES[0]].fill.assert_called_once_with("Thanks!")
     for selector in fb.COMMENT_SUBMIT_CANDIDATES:
+        assert selector not in item_registry, f"dry run looked up submit selector {selector}"
         if selector in item_registry:
             item_registry[selector].click.assert_not_called()
     page.click.assert_not_called()
@@ -294,6 +333,110 @@ def test_reply_missing_comment_raises_selector_not_found(mocker, settings, sessi
 
     with pytest.raises(SelectorNotFound):
         reply_to_comment(session, settings, comment, "Thanks!")
+
+
+def test_reply_waits_for_async_comment_rows(mocker, settings, session, page, comment):
+    from smm.browser.facebook_comments import reply_to_comment
+
+    item, item_registry = _comment_item(mocker, text=comment.text)
+    for selector in fb.COMMENT_ITEM_CANDIDATES:
+        page.locator(selector).wait_for.side_effect = [
+            fb.BrowserWaitTimeout("comments not rendered yet"),
+            None,
+        ]
+    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [item]
+
+    result = reply_to_comment(session, settings, comment, "Thanks!")
+
+    assert result.status == "dry_run"
+    item_registry[fb.COMMENT_INPUT_CANDIDATES[0]].fill.assert_called_once_with("Thanks!")
+
+
+def test_reply_stops_on_redirect_to_another_ready_page(settings, session, page, comment):
+    from smm.browser.facebook_comments import FacebookFlowError, reply_to_comment
+
+    page.url = "https://www.facebook.com/otherpage/posts/999"
+    page.content.return_value = "Welcome to another Facebook page"
+
+    with pytest.raises(FacebookFlowError) as exc_info:
+        reply_to_comment(session, settings, comment, "Thanks!")
+
+    assert exc_info.value.attention_kind == AttentionKind.JOB_ERROR
+    assert fb.COMMENT_ITEM_CANDIDATES[0] not in page.registry
+    page.click.assert_not_called()
+
+
+def test_reply_ambiguous_same_text_raises_selector_not_found(mocker, settings, session, page):
+    from smm.browser.facebook_comments import reply_to_comment
+    from smm.browser.selectors import SelectorNotFound
+
+    alice, _ = _comment_item(
+        mocker,
+        text="Thanks!",
+        author="Alice",
+        permalink="https://www.facebook.com/testpage/posts/100?comment_id=111",
+    )
+    bob, _ = _comment_item(
+        mocker,
+        text="Thanks!",
+        author="Bob",
+        permalink="https://www.facebook.com/testpage/posts/100?comment_id=222",
+    )
+    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [alice, bob]
+    candidate = CommentCandidate(
+        text="Thanks!",
+        fingerprint="fp-ambiguous",
+        post_url="https://www.facebook.com/testpage/posts/100",
+    )
+
+    with pytest.raises(SelectorNotFound, match="uniquely locate"):
+        reply_to_comment(session, settings, candidate, "Thanks!")
+
+
+def test_reply_uses_permalink_to_disambiguate_same_text(mocker, settings, session, page):
+    from smm.browser.facebook_comments import reply_to_comment
+
+    alice, alice_registry = _comment_item(
+        mocker,
+        text="Thanks!",
+        author="Alice",
+        permalink="https://www.facebook.com/testpage/posts/100?comment_id=111",
+    )
+    bob, bob_registry = _comment_item(
+        mocker,
+        text="Thanks!",
+        author="Bob",
+        permalink="https://www.facebook.com/testpage/posts/100?comment_id=222",
+    )
+    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [alice, bob]
+    candidate = CommentCandidate(
+        text="Thanks!",
+        author="Bob",
+        permalink="https://www.facebook.com/testpage/posts/100?comment_id=222",
+        fingerprint="fp-bob",
+        post_url="https://www.facebook.com/testpage/posts/100",
+    )
+
+    result = reply_to_comment(session, settings, candidate, "Thanks!")
+
+    assert result.status == "dry_run"
+    bob_registry[fb.COMMENT_INPUT_CANDIDATES[0]].fill.assert_called_once_with("Thanks!")
+    assert fb.COMMENT_INPUT_CANDIDATES[0] not in alice_registry
+
+
+def test_reply_open_click_failure_is_flow_error(mocker, settings, session, page, comment):
+    from smm.browser.facebook_comments import FacebookFlowError, reply_to_comment
+
+    item, _item_registry = _comment_item(mocker, text=comment.text)
+    item.locator(fb.COMMENT_REPLY_OPEN_CANDIDATES[0]).click.side_effect = TimeoutError(
+        "click timed out"
+    )
+    page.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value = [item]
+
+    with pytest.raises(FacebookFlowError) as exc_info:
+        reply_to_comment(session, settings, comment, "Thanks!")
+
+    assert exc_info.value.attention_kind == AttentionKind.JOB_ERROR
 
 
 # --- Scan ------------------------------------------------------------------
@@ -404,3 +547,67 @@ def test_scan_stops_on_checkpoint_without_expanding(settings, session, page):
 
     assert exc_info.value.attention_kind == AttentionKind.CHECKPOINT
     page.click.assert_not_called()
+
+
+def test_scan_waits_for_async_comment_rows(mocker, settings, session, page):
+    from smm.browser.facebook_comments import scan_recent_comments
+
+    page.locator(fb.COMMENT_THREAD_CANDIDATES[0]).all.return_value = [
+        _delayed_thread(mocker, comments=[{"text": "Loaded late", "author": "Alice"}])
+    ]
+
+    found = scan_recent_comments(session, settings)
+
+    assert [item.text for item in found] == ["Loaded late"]
+
+
+def test_scan_expand_miss_without_empty_indicator_raises(mocker, settings, session, page):
+    from smm.browser.facebook_comments import scan_recent_comments
+    from smm.browser.selectors import SelectorNotFound
+
+    mocker.patch("smm.browser.facebook_posts.DEFAULT_SELECTOR_TIMEOUT_MS", 100)
+    page.locator(fb.COMMENT_THREAD_CANDIDATES[0]).all.return_value = [
+        _empty_thread(mocker, explicit_empty=False)
+    ]
+
+    with pytest.raises(SelectorNotFound, match="expand control missing"):
+        scan_recent_comments(session, settings)
+
+
+def test_scan_expand_miss_with_explicit_empty_indicator_is_empty(mocker, settings, session, page):
+    from smm.browser.facebook_comments import scan_recent_comments
+
+    mocker.patch("smm.browser.facebook_posts.DEFAULT_SELECTOR_TIMEOUT_MS", 100)
+    page.locator(fb.COMMENT_THREAD_CANDIDATES[0]).all.return_value = [
+        _empty_thread(mocker, explicit_empty=True)
+    ]
+
+    assert scan_recent_comments(session, settings) == []
+
+
+def test_scan_expand_click_failure_is_flow_error(mocker, settings, session, page):
+    from smm.browser.facebook_comments import FacebookFlowError, scan_recent_comments
+
+    thread = _thread(mocker, comments=[{"text": "Hello"}])
+    thread.locator(fb.COMMENT_EXPAND_CANDIDATES[0]).click.side_effect = TimeoutError(
+        "click timed out"
+    )
+    page.locator(fb.COMMENT_THREAD_CANDIDATES[0]).all.return_value = [thread]
+
+    with pytest.raises(FacebookFlowError) as exc_info:
+        scan_recent_comments(session, settings)
+
+    assert exc_info.value.attention_kind == AttentionKind.JOB_ERROR
+
+
+def test_scan_does_not_strip_unverified_broad_author(mocker, settings, session, page):
+    from smm.browser.facebook_comments import scan_recent_comments
+
+    thread = _thread(mocker, comments=[{"text": "Thanks, this helped!"}])
+    item = thread.locator(fb.COMMENT_ITEM_CANDIDATES[0]).all.return_value[0]
+    item.locator(fb.COMMENT_AUTHOR_CANDIDATES[-1]).inner_text.return_value = "Sponsored link"
+    page.locator(fb.COMMENT_THREAD_CANDIDATES[0]).all.return_value = [thread]
+
+    found = scan_recent_comments(session, settings)
+
+    assert found[0].text == "Thanks, this helped!"

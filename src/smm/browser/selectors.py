@@ -59,6 +59,16 @@ COMMENT_ITEM_CANDIDATES: tuple[str, ...] = (
     '.comment',
 )
 
+# Explicit zero-comment states. Only these justify treating a post as empty;
+# a missing expand control alone is UI drift and must raise SelectorNotFound.
+COMMENT_EMPTY_CANDIDATES: tuple[str, ...] = (
+    '[data-testid="no_comments"]',
+    '[data-testid="comment_empty"]',
+    'text=No comments yet',
+    'text=Be the first to comment',
+    'text=No comments to show',
+)
+
 COMMENT_INPUT_CANDIDATES: tuple[str, ...] = (
     '[aria-label="Write a comment"]',
     '[placeholder*="Write a comment"]',
@@ -84,10 +94,13 @@ COMMENT_REPLY_OPEN_CANDIDATES: tuple[str, ...] = (
 # Best-effort metadata candidates. A miss here does not block a scan (Facebook
 # does not expose author/time/permalink for every comment), so these are read
 # defensively rather than through ``first_visible``.
-COMMENT_AUTHOR_CANDIDATES: tuple[str, ...] = (
+COMMENT_AUTHOR_VERIFIED_CANDIDATES: tuple[str, ...] = (
     '[data-testid="comment_author"]',
-    'a[role="link"]',
+    '[data-testid="comment_author_name"]',
     '.author-name',
+)
+COMMENT_AUTHOR_CANDIDATES: tuple[str, ...] = COMMENT_AUTHOR_VERIFIED_CANDIDATES + (
+    'a[role="link"]',
 )
 COMMENT_BODY_CANDIDATES: tuple[str, ...] = (
     '[data-testid="comment_body"]',

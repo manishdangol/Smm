@@ -96,13 +96,29 @@ def _same_page(observed: object, configured: str) -> bool:
     return parts(observed) == parts(configured)
 
 
+def _same_destination(observed: object, target: str) -> bool:
+    """Accept the same page/path or an equivalent permalink for the same post.
+
+    Facebook can rewrite ``/posts/<id>`` into ``/permalink.php?story_fbid=<id>``
+    (and back) without changing which post is being acted on. Any other final
+    URL is a redirect to a different destination and must fail closed.
+    """
+
+    if _same_page(observed, target):
+        return True
+    observed_id = post_id_from_url(str(observed))
+    target_id = post_id_from_url(target)
+    return bool(observed_id and observed_id == target_id)
+
+
 def prepare_page(session: Any, settings: Any, url: str | None = None) -> Any:
     """Navigate to ``url`` (or the configured page) and fail closed.
 
     Shared with the comment flow so both publish and reply paths use exactly
     the same checkpoint/login/page-missing safety gate. No action is taken on
-    the page until ``inspect_page_state`` reports ``READY``. Navigating to the
-    configured page also verifies that the browser did not redirect elsewhere.
+    the page until ``inspect_page_state`` reports ``READY``. The final URL is
+    checked against the navigation target for *every* flow, including replies
+    to a post permalink, so a redirect to another READY page cannot slip through.
     """
 
     page = session.page
@@ -123,11 +139,11 @@ def prepare_page(session: Any, settings: Any, url: str | None = None) -> Any:
 
     check = inspect_page_state(page, settings)
     observed = str(getattr(page, "url", "") or "")
-    if check.state is PageState.READY and target == configured and not _same_page(observed, target):
+    if check.state is PageState.READY and not _same_destination(observed, target):
         check = PageCheck(
             PageState.UNKNOWN,
             AttentionKind.JOB_ERROR,
-            f"off-page redirect to {observed}",
+            f"unexpected redirect from {target} to {observed}",
         )
     if check.state is not PageState.READY:
         raise FacebookFlowError(
