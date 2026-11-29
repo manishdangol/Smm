@@ -21,6 +21,7 @@ POST_COMPOSER_OPEN_CANDIDATES: tuple[str, ...] = (
     '[aria-label="Create a post"]',
     '[data-testid="composer_clickable"]',
     'button:has-text("Write something")',
+    'role=button[name="Create a post"]',
 )
 
 POST_COMPOSER_CANDIDATES: tuple[str, ...] = (
@@ -30,6 +31,7 @@ POST_COMPOSER_CANDIDATES: tuple[str, ...] = (
     'div[aria-label*="What\'s on your mind"][contenteditable="true"]',
     'textarea[placeholder*="Write something"]',
     '[data-testid="post_composer"] [contenteditable="true"]',
+    'role=textbox[name*="Write something"]',
 )
 
 POST_SUBMIT_CANDIDATES: tuple[str, ...] = (
@@ -37,6 +39,7 @@ POST_SUBMIT_CANDIDATES: tuple[str, ...] = (
     '[aria-label="Post"][role="button"]',
     'button[aria-label="Post"]',
     'button[type="submit"]',
+    'role=button[name="Post"]',
 )
 
 COMMENT_THREAD_CANDIDATES: tuple[str, ...] = (
@@ -74,12 +77,14 @@ COMMENT_INPUT_CANDIDATES: tuple[str, ...] = (
     '[placeholder*="Write a comment"]',
     'div[contenteditable="true"][aria-label*="comment"]',
     '[data-testid="comment_composer"] [contenteditable="true"]',
+    'role=textbox[name="Write a comment"]',
 )
 
 COMMENT_SUBMIT_CANDIDATES: tuple[str, ...] = (
     '[data-testid="comment-composer-submit"]',
     '[aria-label="Post"][data-testid*="comment"]',
     'button[aria-label="Send"]',
+    'role=button[name="Post"]',
 )
 
 # Reply-open control sits inside a single comment item. It is separate from
@@ -89,6 +94,15 @@ COMMENT_REPLY_OPEN_CANDIDATES: tuple[str, ...] = (
     '[aria-label="Reply"]',
     'button:has-text("Reply")',
     'a:has-text("Reply")',
+    'role=button[name="Reply"]',
+)
+
+# The complete set of controls that can publish a post or submit a public
+# reply. Centralizing the union means a dry-run verifier has one authoritative
+# boundary: adding a new submit candidate cannot silently escape verification.
+# Dry-run code must never look up (let alone click) any selector in this set.
+PUBLIC_ACTION_SELECTORS: frozenset[str] = frozenset(
+    (*POST_SUBMIT_CANDIDATES, *COMMENT_SUBMIT_CANDIDATES)
 )
 
 # Best-effort metadata candidates. A miss here does not block a scan (Facebook

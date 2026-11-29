@@ -99,6 +99,60 @@ Get-Content data\needs_attention.json
 Dry-run posts must have `status=dry_run` with no `published_url`; dry-run replies
 must have no `replied_at`. Nothing is public yet.
 
+### Dry-run verification checklist
+
+Run every check with `DRY_RUN=true` (the default). The automated checks need no
+real Facebook page: browser locators, RSS fetches, and the LLM client are faked,
+while the jobs, SQLite state, lock, attention handling, and publish/reply flows
+are real.
+
+- [ ] `smm init-db` creates SQLite: `data/smm.sqlite` exists with `posts`,
+      `comments`, `runs`, and `attention` tables.
+- [ ] `smm setup-login` opens a **headed** browser at the configured page URL;
+      the owner logs in, creates the page if needed, confirms admin access, and
+      closes the browser to save the profile.
+- [ ] `smm run-post` logs the draft and returns `status=ok` with
+      `dry_run_posts=1`. The new `posts` row has `status=dry_run`, `dry_run=1`,
+      an empty `published_url`, and a NULL `published_at`.
+- [ ] `smm run-comments` logs classifications and drafted replies, returns
+      `status=ok` with `dry_run_replies=1`. Replied rows have `status=dry_run`,
+      `dry_run=1`, and NULL `replied_at`; flagged comments stay `status=flagged`
+      with no reply text and no submit action.
+- [ ] Simulated locked run skips cleanly. Hold the real lock on a separate
+      handle while starting a job:
+
+      ```powershell
+      .venv\Scripts\python -c "from smm.config import load_settings; from smm.lock import acquire_job_lock; from smm.jobs.post_job import run_post_job; s=load_settings(); s.lock_timeout_seconds=0.2; h=acquire_job_lock(s.lock_path); print('status=' + run_post_job(s).status.value); h.release()"
+      ```
+
+      Expect `status=skipped_locked`, exit code 0, no browser launch, and no new
+      `runs` row. `run-comments` behaves the same way.
+- [ ] Simulated login/checkpoint stop writes attention. Point the page URL at a
+      checkpoint URL for one command, then restore it:
+
+      ```powershell
+      $env:FACEBOOK_PAGE_URL = "https://www.facebook.com/checkpoint/"
+      .venv\Scripts\smm.exe run-post
+      Remove-Item Env:\FACEBOOK_PAGE_URL
+      ```
+
+      Expect `status=needs_attention` (exit code 1), an `attention` row, a new
+      item in `data/needs_attention.json`, a local log entry, a Windows toast
+      attempt, and zero post/reply rows.
+
+Reproduce the automated equivalent:
+
+```powershell
+.venv\Scripts\python -m pytest tests/test_integration_dry_run.py -v
+.venv\Scripts\python -m pytest -v
+.venv\Scripts\python -m ruff check src tests
+```
+
+The integration tests assert that neither dry-run flow looks up or clicks any
+selector in `PUBLIC_ACTION_SELECTORS` (the publish/reply submit controls), that
+reruns never duplicate a post or reply, and that the checkpoint/lock paths leave
+no partial public action. `DRY_RUN` is never flipped to false by these checks.
+
 ### 5. Enable live mode only after reviewing dry-run output
 
 Edit `.env` and set:

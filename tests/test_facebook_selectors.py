@@ -18,6 +18,31 @@ def test_selectors_are_centralized():
     assert selectors.COMMENT_THREAD_CANDIDATES
 
 
+def test_public_action_selectors_cover_every_submit_control():
+    """Dry-run tests use one central set; a new submit control cannot escape it."""
+
+    assert selectors.PUBLIC_ACTION_SELECTORS == frozenset(
+        (*selectors.POST_SUBMIT_CANDIDATES, *selectors.COMMENT_SUBMIT_CANDIDATES)
+    )
+    assert selectors.PUBLIC_ACTION_SELECTORS.isdisjoint(
+        {
+            selectors.POST_COMPOSER_CANDIDATES[0],
+            selectors.COMMENT_INPUT_CANDIDATES[0],
+            selectors.COMMENT_REPLY_OPEN_CANDIDATES[0],
+        }
+    )
+
+
+def test_role_based_candidates_cover_ui_drift():
+    """Role/aria candidates remain available when Facebook changes DOM details."""
+
+    assert 'role=button[name="Create a post"]' in selectors.POST_COMPOSER_OPEN_CANDIDATES
+    assert 'role=textbox[name*="Write something"]' in selectors.POST_COMPOSER_CANDIDATES
+    assert 'role=button[name="Post"]' in selectors.POST_SUBMIT_CANDIDATES
+    assert 'role=textbox[name="Write a comment"]' in selectors.COMMENT_INPUT_CANDIDATES
+    assert 'role=button[name="Reply"]' in selectors.COMMENT_REPLY_OPEN_CANDIDATES
+
+
 def test_page_state_detection_maps_checkpoint(mocker, settings):
     from smm.browser.session import PageState, detect_page_state
 
