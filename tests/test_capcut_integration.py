@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -48,3 +49,17 @@ def test_setup_script_does_not_start_services() -> None:
 
     assert "& .\\scripts\\start_vectcutapi.ps1" not in source
     assert "capcut_server.py" not in source
+
+
+def test_opencode_registers_capcut_as_a_local_legacy_mcp_server() -> None:
+    config = json.loads((ROOT / "opencode.json").read_text(encoding="utf-8"))
+    server = config["mcp"]["servers"]["capcut"]
+
+    assert config["$schema"] == "https://opencode.ai/config.json"
+    assert server == {
+        "type": "local",
+        "command": ["node", "tools/capcut-mcp-server/dist/index.js"],
+        "cwd": ".",
+        "environment": {"CAPCUT_API_URL": "http://localhost:9001"},
+        "protocol": "legacy",
+    }
