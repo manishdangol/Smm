@@ -1,0 +1,653 @@
+[
+  {
+    "slug": "reply-all",
+    "day": 1,
+    "theme": "Work chat",
+    "palette": "reset",
+    "title": "Reply all.",
+    "beats": [
+      {
+        "voice": "Someone hit reply all. On a Monday. Before coffee.",
+        "card": [
+          "small:INBOX / 14 UNREAD",
+          "reply:All hands meeting at 9.",
+          "reply:Got it, thanks!"
+        ],
+        "punch": "Reply all is a group chat nobody agreed to."
+      },
+      {
+        "voice": "Then came the out of office.",
+        "card": [
+          "reply:Out of office until Thursday.",
+          "reply:Thanks for the update!"
+        ],
+        "punch": "We are all subscribed now."
+      },
+      {
+        "voice": "I replied all to the reply all.",
+        "card": [
+          "bubble:Sorry, meant to reply to one person."
+        ],
+        "punch": "<mark>There is no going back.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "read-receipt",
+    "day": 1,
+    "theme": "Work chat",
+    "palette": "reset",
+    "title": "Seen 9:04.",
+    "beats": [
+      {
+        "voice": "Sent at nine oh three. Seen at nine oh four. Silence.",
+        "card": [
+          "small:DIRECT MESSAGE",
+          "bubble:Are we still on for today?"
+        ],
+        "punch": "Seen 9:04. Nothing after that."
+      },
+      {
+        "voice": "I watched the typing bubble appear. Twice.",
+        "card": [
+          "typing:3",
+          "small:THEY ARE TYPING"
+        ],
+        "punch": "I have read 'typing...' like it's a life decision."
+      },
+      {
+        "voice": "Then it disappeared.",
+        "card": [
+          "small:12 MINUTES LATER",
+          "reply:k"
+        ],
+        "punch": "<mark>The whole character arc, in one letter.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "quick-sync",
+    "day": 1,
+    "theme": "Work chat",
+    "palette": "meeting",
+    "title": "Quick sync?",
+    "beats": [
+      {
+        "voice": "Quick sync? Sure. Let me clear my entire afternoon.",
+        "card": [
+          "small:CALENDAR INVITE",
+          "reply:Quick sync - 30 min"
+        ],
+        "punch": "Thirty minutes is not quick. It is a meeting with a nickname."
+      },
+      {
+        "voice": "The invite had no agenda.",
+        "card": [
+          "reply:No description provided."
+        ],
+        "punch": "We are meeting to find out why we are meeting."
+      },
+      {
+        "voice": "It ran forty-seven minutes.",
+        "card": [
+          "small:47 MINUTES LATER",
+          "reply:Let's take this offline."
+        ],
+        "punch": "<mark>Quick is the first lie.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "group-poll",
+    "day": 2,
+    "theme": "Group chat",
+    "palette": "dinner",
+    "title": "The poll.",
+    "beats": [
+      {
+        "voice": "I made a poll. Six people, four options.",
+        "card": [
+          "small:GROUP CHAT / 6 MEMBERS",
+          "reply:Where should we eat?",
+          "reply:Vote by 6."
+        ],
+        "punch": "Nobody voted by six."
+      },
+      {
+        "voice": "Two people voted for different things.",
+        "card": [
+          "reply:Tacos",
+          "reply:Actually, sushi"
+        ],
+        "punch": "The poll has lost the room."
+      },
+      {
+        "voice": "I made a second poll.",
+        "card": [
+          "bubble:Same poll, but nicer."
+        ],
+        "punch": "<mark>Democracy is exhausting.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "bring-ice",
+    "day": 2,
+    "theme": "Group chat",
+    "palette": "dinner",
+    "title": "Who's bringing ice?",
+    "beats": [
+      {
+        "voice": "Someone asked who's bringing ice.",
+        "card": [
+          "small:GROUP CHAT",
+          "reply:I can bring ice."
+        ],
+        "punch": "Four people volunteered."
+      },
+      {
+        "voice": "Now we have too much ice.",
+        "card": [
+          "reply:I already bought ice.",
+          "reply:Me too."
+        ],
+        "punch": "We solved one problem and created a cooler."
+      },
+      {
+        "voice": "Nobody brought the actual food.",
+        "card": [
+          "small:PARTY / 8 PM",
+          "typing:4"
+        ],
+        "punch": "<mark>We have a lot of ice.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "plan-changed",
+    "day": 2,
+    "theme": "Group chat",
+    "palette": "dinner",
+    "title": "The plan.",
+    "beats": [
+      {
+        "voice": "Plan confirmed at noon.",
+        "card": [
+          "bubble:Saturday, 7 PM. Tacos."
+        ],
+        "punch": "The plan is alive."
+      },
+      {
+        "voice": "Changed at eight PM.",
+        "card": [
+          "reply:Can we do 8?",
+          "reply:Actually, Thursday?"
+        ],
+        "punch": "The plan has entered its second draft."
+      },
+      {
+        "voice": "Wednesday, nine PM, soup.",
+        "card": [
+          "small:NEW PLAN"
+        ],
+        "punch": "<mark>We rewrote the evening three times.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "unsent-email",
+    "day": 3,
+    "theme": "Overthinking",
+    "palette": "night",
+    "title": "The draft.",
+    "beats": [
+      {
+        "voice": "I wrote the email at eleven PM.",
+        "card": [
+          "small:DRAFTS / 11:03 PM",
+          "field:Just following up on..."
+        ],
+        "punch": "It felt reasonable at the time."
+      },
+      {
+        "voice": "At two AM I read it again.",
+        "card": [
+          "field:Just following up!! Sorry to bother!!"
+        ],
+        "punch": "The exclamation points have multiplied."
+      },
+      {
+        "voice": "At six AM I deleted it.",
+        "card": [
+          "small:DRAFTS / EMPTY"
+        ],
+        "punch": "<mark>The email survived seven hours. I didn't.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "did-i-sound-weird",
+    "day": 3,
+    "theme": "Overthinking",
+    "palette": "night",
+    "title": "sounds good!",
+    "beats": [
+      {
+        "voice": "I sent 'sounds good' with an exclamation mark.",
+        "card": [
+          "bubble:sounds good!"
+        ],
+        "punch": "Why the exclamation mark?"
+      },
+      {
+        "voice": "Then I added a period to be safe.",
+        "card": [
+          "small:EDITED",
+          "bubble:sounds good."
+        ],
+        "punch": "Now it's passive aggressive."
+      },
+      {
+        "voice": "I am thinking about this too much.",
+        "card": [
+          "small:2:14 AM"
+        ],
+        "punch": "<mark>And yet, here I am.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "2am-brain",
+    "day": 3,
+    "theme": "Overthinking",
+    "palette": "night",
+    "title": "2 a.m.",
+    "beats": [
+      {
+        "voice": "At two AM the brain opens old folders.",
+        "card": [
+          "small:2:14 AM / SEARCH HISTORY"
+        ],
+        "punch": "Replaying a conversation from 2019."
+      },
+      {
+        "voice": "New evidence: they might have meant something else.",
+        "card": [
+          "reply:Maybe they didn't mean it."
+        ],
+        "punch": "The case is reopened."
+      },
+      {
+        "voice": "There is no verdict.",
+        "card": [
+          "small:NO NEW EVIDENCE"
+        ],
+        "punch": "<mark>Just a very tired jury.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "password-rules",
+    "day": 4,
+    "theme": "Tech friction",
+    "palette": "reset",
+    "title": "New password.",
+    "beats": [
+      {
+        "voice": "New password. Eight characters. One symbol.",
+        "card": [
+          "small:ACCOUNT RECOVERY",
+          "field:••••••••"
+        ],
+        "punch": "I have used this one since 2016."
+      },
+      {
+        "voice": "It needs a symbol I don't remember.",
+        "card": [
+          "error:Password must include a symbol."
+        ],
+        "punch": "The symbol is a crime."
+      },
+      {
+        "voice": "I wrote it on a sticky note.",
+        "card": [
+          "small:SECURED"
+        ],
+        "punch": "<mark>Secured. Physically.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "update-99",
+    "day": 4,
+    "theme": "Tech friction",
+    "palette": "reset",
+    "title": "99%.",
+    "beats": [
+      {
+        "voice": "The update is at ninety-nine percent.",
+        "card": [
+          "small:UPDATING / PLEASE WAIT",
+          "reply:99%"
+        ],
+        "punch": "It has been at 99% since Tuesday."
+      },
+      {
+        "voice": "I stopped what I was doing.",
+        "card": [
+          "small:DO NOT TURN OFF"
+        ],
+        "punch": "I am waiting for a progress bar now."
+      },
+      {
+        "voice": "It asked me to restart.",
+        "card": [
+          "btn:Restart now"
+        ],
+        "punch": "<mark>I had one job and it was this.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "autocorrect",
+    "day": 4,
+    "theme": "Tech friction",
+    "palette": "chat",
+    "title": "yacht.",
+    "beats": [
+      {
+        "voice": "I typed 'yeah.'",
+        "card": [
+          "bubble:yacht"
+        ],
+        "punch": "Autocorrect has opinions."
+      },
+      {
+        "voice": "I meant to say I agree.",
+        "card": [
+          "small:SENT 2:14 PM"
+        ],
+        "punch": "They think I'm on a boat."
+      },
+      {
+        "voice": "I sent 'yacht' anyway.",
+        "card": [
+          "bubble:yacht"
+        ],
+        "punch": "<mark>It's a lifestyle now.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "quick-chat-invite",
+    "day": 5,
+    "theme": "Meetings",
+    "palette": "meeting",
+    "title": "Quick chat.",
+    "beats": [
+      {
+        "voice": "Invite: quick chat. Tomorrow at nine.",
+        "card": [
+          "small:CALENDAR INVITE",
+          "reply:Quick chat - 30 min"
+        ],
+        "punch": "Thirty minutes. Quick."
+      },
+      {
+        "voice": "No agenda in the description.",
+        "card": [
+          "reply:No description provided."
+        ],
+        "punch": "We are meeting to find the meeting."
+      },
+      {
+        "voice": "It's Thursday. Still no agenda.",
+        "card": [
+          "small:THURSDAY / 9:00 AM"
+        ],
+        "punch": "<mark>The mystery has a calendar slot.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "calendar-tetris",
+    "day": 5,
+    "theme": "Meetings",
+    "palette": "meeting",
+    "title": "Calendar.",
+    "beats": [
+      {
+        "voice": "My calendar has six colors of meeting.",
+        "card": [
+          "small:CALENDAR / TODAY"
+        ],
+        "punch": "None of them are free time."
+      },
+      {
+        "voice": "I moved one thirty minutes later.",
+        "card": [
+          "reply:Rescheduled to 2:30"
+        ],
+        "punch": "A tiny victory."
+      },
+      {
+        "voice": "Now two meetings overlap.",
+        "card": [
+          "error:Scheduling conflict"
+        ],
+        "punch": "<mark>I invented a new problem.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "take-offline",
+    "day": 5,
+    "theme": "Meetings",
+    "palette": "meeting",
+    "title": "Take it offline.",
+    "beats": [
+      {
+        "voice": "'Let's take this offline.'",
+        "card": [
+          "reply:Let's take this offline."
+        ],
+        "punch": "This is the online meeting."
+      },
+      {
+        "voice": "We scheduled another meeting.",
+        "card": [
+          "small:CALENDAR INVITE"
+        ],
+        "punch": "The offline has a Zoom link."
+      },
+      {
+        "voice": "We discussed taking it offline.",
+        "card": [
+          "small:MEETING 2 OF 2"
+        ],
+        "punch": "<mark>We are very good at meetings.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "seen-214",
+    "day": 6,
+    "theme": "Internet life",
+    "palette": "chat",
+    "title": "Seen 2:14.",
+    "beats": [
+      {
+        "voice": "Received at two fourteen.",
+        "card": [
+          "small:MESSAGE / 2:14 PM",
+          "bubble:Are you coming?"
+        ],
+        "punch": "Seen 2:14. Say nothing."
+      },
+      {
+        "voice": "I typed four replies.",
+        "card": [
+          "typing:4"
+        ],
+        "punch": "None of them survived."
+      },
+      {
+        "voice": "I closed the app.",
+        "card": [
+          "small:APP CLOSED"
+        ],
+        "punch": "<mark>Solid. Mature. Normal.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "seven-rewrites",
+    "day": 6,
+    "theme": "Internet life",
+    "palette": "chat",
+    "title": "thanks.",
+    "beats": [
+      {
+        "voice": "I typed 'thanks.'",
+        "card": [
+          "bubble:thanks"
+        ],
+        "punch": "Too short."
+      },
+      {
+        "voice": "Then 'thank you so much!'",
+        "card": [
+          "bubble:thank you so much!"
+        ],
+        "punch": "Too much."
+      },
+      {
+        "voice": "Sent 'ty.'",
+        "card": [
+          "small:SENT"
+        ],
+        "punch": "<mark>Perfect. Probably.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "notification-audit",
+    "day": 6,
+    "theme": "Internet life",
+    "palette": "internet",
+    "title": "2013.",
+    "beats": [
+      {
+        "voice": "A notification from twenty thirteen.",
+        "card": [
+          "small:ACTIVITY / 2013"
+        ],
+        "punch": "Someone liked my old photo."
+      },
+      {
+        "voice": "I don't remember posting it.",
+        "card": [
+          "small:PHOTO NOT FOUND"
+        ],
+        "punch": "The internet remembers more than I do."
+      },
+      {
+        "voice": "I opened the app to investigate.",
+        "card": [
+          "small:20 MINUTES LATER"
+        ],
+        "punch": "<mark>I lost the evening.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "five-more-minutes",
+    "day": 7,
+    "theme": "Weekend",
+    "palette": "weekend",
+    "title": "Five more minutes.",
+    "beats": [
+      {
+        "voice": "Five more minutes.",
+        "card": [
+          "small:ALARM / 7:00 AM"
+        ],
+        "punch": "It is now 8:40."
+      },
+      {
+        "voice": "I said it four times.",
+        "card": [
+          "small:8:40 AM"
+        ],
+        "punch": "Each one cost a little more."
+      },
+      {
+        "voice": "The day is gone.",
+        "card": [
+          "small:4:00 PM"
+        ],
+        "punch": "<mark>Five minutes is a lie.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "laundry-negotiation",
+    "day": 7,
+    "theme": "Weekend",
+    "palette": "weekend",
+    "title": "Laundry.",
+    "beats": [
+      {
+        "voice": "I'll do laundry after this episode.",
+        "card": [
+          "small:SUNDAY / 3:00 PM"
+        ],
+        "punch": "There is always another episode."
+      },
+      {
+        "voice": "Then I'll fold it later.",
+        "card": [
+          "small:BASKET / FULL"
+        ],
+        "punch": "The basket is now furniture."
+      },
+      {
+        "voice": "I folded one shirt.",
+        "card": [
+          "small:ONE SHIRT"
+        ],
+        "punch": "<mark>That counts.</mark>"
+      }
+    ]
+  },
+  {
+    "slug": "monday-countdown",
+    "day": 7,
+    "theme": "Weekend",
+    "palette": "weekend",
+    "title": "Sunday.",
+    "beats": [
+      {
+        "voice": "It's Sunday. I'm fine.",
+        "card": [
+          "small:SUNDAY / 6:00 PM"
+        ],
+        "punch": "Monday is a rumor."
+      },
+      {
+        "voice": "At eight PM I remembered.",
+        "card": [
+          "small:8:00 PM"
+        ],
+        "punch": "The rumor is true."
+      },
+      {
+        "voice": "I checked the time every ten minutes.",
+        "card": [
+          "small:9:50 PM"
+        ],
+        "punch": "<mark>Weekend, gone. Just like that.</mark>"
+      }
+    ]
+  }
+]
