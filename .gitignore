@@ -24,6 +24,10 @@ __pycache__/
 build/
 dist/
 
+# Optional local CapCut dependencies
+tools/capcut-mcp-server/
+tools/VectCutAPI/
+
 # Playwright and test artifacts
 .playwright/
 test-results/
