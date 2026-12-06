@@ -6,7 +6,6 @@ import json
 import subprocess
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SETUP_SCRIPT = ROOT / "scripts" / "setup_capcut.ps1"
 START_SCRIPT = ROOT / "scripts" / "start_vectcutapi.ps1"
@@ -89,3 +88,18 @@ def test_capcut_check_is_read_only_and_checks_all_runtime_prerequisites() -> Non
     assert "/health" in lowered or "baseurl" in lowered
     assert "post" not in lowered
     assert "capcut_create_draft" not in lowered
+
+
+def test_readme_documents_optional_capcut_opencode_setup() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    for phrase in (
+        "setup_capcut.ps1",
+        "start_vectcutapi.ps1",
+        "check_capcut.ps1",
+        "opencode.json",
+        "9001",
+        "optional",
+        "Facebook jobs",
+    ):
+        assert phrase in readme

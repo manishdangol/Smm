@@ -206,6 +206,53 @@ cross-process lock means an overlapping run waits briefly and then skips.
 This removes the four `SMM-*` tasks. Use `-TaskPrefix` on install/uninstall if you
 registered tasks under a custom prefix.
 
+## Optional CapCut MCP integration
+
+CapCut editing is an **optional integration**, separate from the Facebook jobs
+and their Windows schedules. It uses the upstream CapCut MCP server with the
+VectCutAPI backend.
+
+Prerequisites:
+
+- Node.js and npm
+- Python 3.12+
+- FFmpeg (required by VectCutAPI)
+- Git
+
+From the project root, run setup once:
+
+```powershell
+.\scripts\setup_capcut.ps1
+```
+
+This clones the upstream projects into ignored `tools/` directories, installs
+their dependencies, and builds the MCP server. It does not start either
+service or create a CapCut draft.
+
+In a separate PowerShell window, start the backend:
+
+```powershell
+.\scripts\start_vectcutapi.ps1
+```
+
+The backend listens on `http://localhost:9001` by default. Check the local
+installation from another window:
+
+```powershell
+.\scripts\check_capcut.ps1
+```
+
+OpenCode reads the project-level `opencode.json` configuration and connects to
+the local `capcut` MCP server over stdio. After setup, save the configuration
+or run `/reload` in OpenCode; no service restart is needed for configuration
+changes. The configured `CAPCUT_API_URL` can be changed by passing `-ApiUrl`
+to the setup, startup, and health-check scripts and by updating
+`opencode.json` for the OpenCode session.
+
+If the health check reports a missing build or virtual environment, rerun
+`setup_capcut.ps1`. If it reports an unreachable backend, keep
+`start_vectcutapi.ps1` running and verify that port `9001` is available.
+
 ## CLI reference
 
 | Command | Purpose |
