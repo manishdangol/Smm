@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "historyId": "b0d14377-8ea6-4d23-9573-baf861b3f3ca",
+  "currentRevision": "9b74b021-8e16-4323-85df-c969f4ebda29",
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "f43ab75fb8615dee356e574b5ac5f27d5d42d03dfa93c2ea80aa24c45b6f6bf4",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\f4\\f43ab75fb8615dee356e574b5ac5f27d5d42d03dfa93c2ea80aa24c45b6f6bf4"
+    },
+    "mix.wav": {
+      "hash": "0952a1aaf3d0a8110dd0674cab8889cd84383a4bf08ee91efb8222d1e9d998b5",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\09\\0952a1aaf3d0a8110dd0674cab8889cd84383a4bf08ee91efb8222d1e9d998b5"
+    },
+    "raw0.wav": {
+      "hash": "92bd7cf7cca7eb754b861fe961bc20235d9cec3fdf03a0f77c928b1f4a8c8fc1",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\92\\92bd7cf7cca7eb754b861fe961bc20235d9cec3fdf03a0f77c928b1f4a8c8fc1"
+    },
+    "raw1.wav": {
+      "hash": "e5740f018bb9aa44b656bc6ba087685e953333187001e8b830e44aa4641bba34",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\e5\\e5740f018bb9aa44b656bc6ba087685e953333187001e8b830e44aa4641bba34"
+    },
+    "raw2.wav": {
+      "hash": "af5eafd4e8ab752eb29ef869e1c72529e5fcb914d9518bdc4a7ab786d93f5bbd",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\af\\af5eafd4e8ab752eb29ef869e1c72529e5fcb914d9518bdc4a7ab786d93f5bbd"
+    }
+  },
+  "revisions": {
+    "9b74b021-8e16-4323-85df-c969f4ebda29": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796544881085,
+      "endedAt": 1796544881086,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\92\\923a3c47a75f5e0cdb9bdc1ab36c15ba36581742b5523db29c827430faa3d67f",
+          "after": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\b0d14377-8ea6-4d23-9573-baf861b3f3ca\\blobs\\f4\\f43ab75fb8615dee356e574b5ac5f27d5d42d03dfa93c2ea80aa24c45b6f6bf4"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "fd8b650b-9c11-44ac-ac5a-72499e8c7896"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "fd8b650b-9c11-44ac-ac5a-72499e8c7896",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\2am-brain\\.hyperframes\\artifacts\\checks\\fd8b650b-9c11-44ac-ac5a-72499e8c7896.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544254466,
+        "contentHash": "aa1847cbb5dea19784d0d97b98de426baa30019b1acb3b87d78e3113d4c9724c",
+        "revision": null,
+        "inputFingerprint": "10a04b685fde8b57abf7cbb49a8655a9897b95664940884a1c7adc1810813759",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "4c54ddbe-72b5-4444-939a-9f876b8d78a0",
+      "completedAt": 1796544892800,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\2am-brain.mp4",
+      "status": "completed",
+      "revision": "9b74b021-8e16-4323-85df-c969f4ebda29"
+    },
+    "retainedRevisions": [
+      "9b74b021-8e16-4323-85df-c969f4ebda29"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

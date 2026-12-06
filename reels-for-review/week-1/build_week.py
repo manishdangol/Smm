@@ -135,7 +135,8 @@ h1{font-size:82px;letter-spacing:-5px;line-height:.96;margin:0 0 45px}
 .punch{width:790px;font-weight:800;font-size:62px;letter-spacing:-2.8px;line-height:1.05;margin-top:55px}
 .marker{background:var(--mark);padding:0 7px}
 .foot{position:absolute;bottom:280px;font:24px Consolas,monospace;letter-spacing:4px}
-.night header,.night .eyebrow,.night h1,.night .punch,.night .small{color:#f2efff}
+.night header,.night .eyebrow,.night h1,.night .punch{color:#f2efff}
+.night .foot{color:#a9a3d8}
 """
 
 

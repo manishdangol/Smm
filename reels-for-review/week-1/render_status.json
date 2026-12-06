@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "2am-brain",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 738066
+  },
+  {
+    "slug": "autocorrect",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 788205
+  },
+  {
+    "slug": "bring-ice",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 938000
+  },
+  {
+    "slug": "calendar-tetris",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 777978
+  },
+  {
+    "slug": "did-i-sound-weird",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 736813
+  },
+  {
+    "slug": "five-more-minutes",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 831488
+  },
+  {
+    "slug": "group-poll",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 921236
+  },
+  {
+    "slug": "laundry-negotiation",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 844486
+  },
+  {
+    "slug": "monday-countdown",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 844476
+  },
+  {
+    "slug": "notification-audit",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 787737
+  },
+  {
+    "slug": "password-rules",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 760844
+  },
+  {
+    "slug": "plan-changed",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 946929
+  },
+  {
+    "slug": "quick-chat-invite",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 825436
+  },
+  {
+    "slug": "quick-sync",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 885274
+  },
+  {
+    "slug": "read-receipt",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 797077
+  },
+  {
+    "slug": "reply-all",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 820056
+  },
+  {
+    "slug": "seen-214",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 815661
+  },
+  {
+    "slug": "seven-rewrites",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 755996
+  },
+  {
+    "slug": "take-offline",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 796987
+  },
+  {
+    "slug": "unsent-email",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 785156
+  },
+  {
+    "slug": "update-99",
+    "check_ok": true,
+    "render_rc": 0,
+    "size": 769549
+  }
+]

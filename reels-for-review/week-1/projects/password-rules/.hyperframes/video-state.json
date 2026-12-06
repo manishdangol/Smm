@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "historyId": "ecc68013-96d7-49c7-90a3-57b22800b3f0",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ecc68013-96d7-49c7-90a3-57b22800b3f0\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "4eecc9c0739f724763953f5c3f7b96c0fe411dbb188aa38012a93418c430cdce",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ecc68013-96d7-49c7-90a3-57b22800b3f0\\blobs\\4e\\4eecc9c0739f724763953f5c3f7b96c0fe411dbb188aa38012a93418c430cdce"
+    },
+    "mix.wav": {
+      "hash": "81912b93fd40f66fda336b95f9d067b5a314a4e5f9e91b40f8c525c884b0f4e6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ecc68013-96d7-49c7-90a3-57b22800b3f0\\blobs\\81\\81912b93fd40f66fda336b95f9d067b5a314a4e5f9e91b40f8c525c884b0f4e6"
+    },
+    "raw0.wav": {
+      "hash": "4809ab56cd356536dac1c42295ab47a45d164c58a44410aa72804b1d6df9ece0",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ecc68013-96d7-49c7-90a3-57b22800b3f0\\blobs\\48\\4809ab56cd356536dac1c42295ab47a45d164c58a44410aa72804b1d6df9ece0"
+    },
+    "raw1.wav": {
+      "hash": "1eb191b45cebd2b5e413dfe9bcb982aae3720eb5b1bd72197cc7c36c45c228e9",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ecc68013-96d7-49c7-90a3-57b22800b3f0\\blobs\\1e\\1eb191b45cebd2b5e413dfe9bcb982aae3720eb5b1bd72197cc7c36c45c228e9"
+    },
+    "raw2.wav": {
+      "hash": "0f1d476d7b1cef397f8d587f29125be3f30dd82898e6ddbcbfc6743a086ef89d",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ecc68013-96d7-49c7-90a3-57b22800b3f0\\blobs\\0f\\0f1d476d7b1cef397f8d587f29125be3f30dd82898e6ddbcbfc6743a086ef89d"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "a6740944-f3d9-435a-9899-4f06c75e8f13"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "a6740944-f3d9-435a-9899-4f06c75e8f13",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\password-rules\\.hyperframes\\artifacts\\checks\\a6740944-f3d9-435a-9899-4f06c75e8f13.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544497269,
+        "contentHash": "ee10dcddd7c0e8a6108d2751e349025b31ee8210179738d48e2b4380b1e3bb0d",
+        "revision": null,
+        "inputFingerprint": "fd540b396d5ad914bf77f62d40b48e5e82b2bc9f768bf580c16272d6ef907fb5",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "49238452-897a-4c30-b84e-7c0991d4da09-0"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "49238452-897a-4c30-b84e-7c0991d4da09-0",
+        "image": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\samples\\password-rules\\frame-00-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796544779137,
+        "contentHash": "3e2d66824e4dc9a73d416be5cc9365f6dd0d3a1d171cb2e94bc762c4247b35fa",
+        "revision": null,
+        "inputFingerprint": "fd540b396d5ad914bf77f62d40b48e5e82b2bc9f768bf580c16272d6ef907fb5",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "fd89ccc8-fe8e-4bd5-bedd-39918d5149c5",
+      "completedAt": 1796544515978,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\password-rules.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

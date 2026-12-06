@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "historyId": "cf2c734c-50cc-4147-bb32-448df09bba8a",
+  "currentRevision": "b5ded509-f332-4fe2-9366-f039cff119f3",
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "ee82dafecae7c32a3366cbf97c35f9bb4edb8f2058c5e0370d5608df65ee4660",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\ee\\ee82dafecae7c32a3366cbf97c35f9bb4edb8f2058c5e0370d5608df65ee4660"
+    },
+    "mix.wav": {
+      "hash": "fe1c3d85a6bfef52908b8e71478755aea665177617c4106b594e4015bc9f1034",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\fe\\fe1c3d85a6bfef52908b8e71478755aea665177617c4106b594e4015bc9f1034"
+    },
+    "raw0.wav": {
+      "hash": "dd6318adb8190f6bde6d36653b596a3f46236c72fc3f85290fc054585abaaeb7",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\dd\\dd6318adb8190f6bde6d36653b596a3f46236c72fc3f85290fc054585abaaeb7"
+    },
+    "raw1.wav": {
+      "hash": "5041739bad08bfe7d49003017c25e5860fdf39c40b6b7f0a53520c16be478980",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\50\\5041739bad08bfe7d49003017c25e5860fdf39c40b6b7f0a53520c16be478980"
+    },
+    "raw2.wav": {
+      "hash": "25aecbede737f32367a8050cc0685bbbfebc6aa4d8025d8fd0c3912ed40952c5",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\25\\25aecbede737f32367a8050cc0685bbbfebc6aa4d8025d8fd0c3912ed40952c5"
+    }
+  },
+  "revisions": {
+    "b5ded509-f332-4fe2-9366-f039cff119f3": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796544865351,
+      "endedAt": 1796544865353,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\ee\\ee915342a091054c8bdd17b5bc341561cbdce031e1bf2709d276749dd90115a8",
+          "after": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\cf2c734c-50cc-4147-bb32-448df09bba8a\\blobs\\ee\\ee82dafecae7c32a3366cbf97c35f9bb4edb8f2058c5e0370d5608df65ee4660"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "42012a5f-bba9-4edc-a982-4155dec8416d"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "42012a5f-bba9-4edc-a982-4155dec8416d",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\did-i-sound-weird\\.hyperframes\\artifacts\\checks\\42012a5f-bba9-4edc-a982-4155dec8416d.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544352539,
+        "contentHash": "53354213cd36e9a3d1e31f0212c222f206143b07aa357630e5b3e279bafa97ab",
+        "revision": null,
+        "inputFingerprint": "c889c4501f990be3386afb3b313e7360ca20007ee3cc2bae9a3aba38c32336fe",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "e82e3c71-0e44-4de6-96ca-77e07a50c286",
+      "completedAt": 1796544877736,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\did-i-sound-weird.mp4",
+      "status": "completed",
+      "revision": "b5ded509-f332-4fe2-9366-f039cff119f3"
+    },
+    "retainedRevisions": [
+      "b5ded509-f332-4fe2-9366-f039cff119f3"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

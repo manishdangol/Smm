@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "historyId": "8cbda5b1-45d1-400c-9092-c24be87a8b7a",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\8cbda5b1-45d1-400c-9092-c24be87a8b7a\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "4946ff9b5836963fef5b636bb5803750c0dcd90d5c9235a02e2571ccca356316",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\8cbda5b1-45d1-400c-9092-c24be87a8b7a\\blobs\\49\\4946ff9b5836963fef5b636bb5803750c0dcd90d5c9235a02e2571ccca356316"
+    },
+    "mix.wav": {
+      "hash": "eec293b9911d8d8976878e5a35aecaed749965c0ddae47abd30a8c639ee8c239",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\8cbda5b1-45d1-400c-9092-c24be87a8b7a\\blobs\\ee\\eec293b9911d8d8976878e5a35aecaed749965c0ddae47abd30a8c639ee8c239"
+    },
+    "raw0.wav": {
+      "hash": "03ef1fb618323bbff9dde528eec79833ce9ae29ace6749900998910b981f7a94",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\8cbda5b1-45d1-400c-9092-c24be87a8b7a\\blobs\\03\\03ef1fb618323bbff9dde528eec79833ce9ae29ace6749900998910b981f7a94"
+    },
+    "raw1.wav": {
+      "hash": "b679d0d579b13e101532d79034352e9316ef4694bb074393bfa1e5959f11cfe5",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\8cbda5b1-45d1-400c-9092-c24be87a8b7a\\blobs\\b6\\b679d0d579b13e101532d79034352e9316ef4694bb074393bfa1e5959f11cfe5"
+    },
+    "raw2.wav": {
+      "hash": "fd25d78cb2f0917c8b29fd315ab868bb65986f290350ccedd0aa32d35e68f36c",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\8cbda5b1-45d1-400c-9092-c24be87a8b7a\\blobs\\fd\\fd25d78cb2f0917c8b29fd315ab868bb65986f290350ccedd0aa32d35e68f36c"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "843b80a1-adb1-4fda-9483-e7083db57212"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "843b80a1-adb1-4fda-9483-e7083db57212",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\calendar-tetris\\.hyperframes\\artifacts\\checks\\843b80a1-adb1-4fda-9483-e7083db57212.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544327886,
+        "contentHash": "235f32cbba7e60a167d1ed76e5cd3d98c301447e4a5507b69dc71df8a6d94f95",
+        "revision": null,
+        "inputFingerprint": "b1a388646ef68504b315cdfaea713010991dcb05c129cfb234f511b2fd5f1779",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "9022de09-63d7-404a-8ed7-9618a466b3c4",
+      "completedAt": 1796544347075,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\calendar-tetris.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

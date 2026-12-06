@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "historyId": "ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db",
+  "currentRevision": "936aa9ba-971c-47a2-ae87-b3248f04e6a5",
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "6e0b46839b4dc6f31b6c7ca0f1687094526760ff5932d7848fb4947de2a34139",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\6e\\6e0b46839b4dc6f31b6c7ca0f1687094526760ff5932d7848fb4947de2a34139"
+    },
+    "mix.wav": {
+      "hash": "e11d7021a6e7693361a2726e7785691863a0186ad6ada04f1ca3a16ef181f093",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\e1\\e11d7021a6e7693361a2726e7785691863a0186ad6ada04f1ca3a16ef181f093"
+    },
+    "raw0.wav": {
+      "hash": "e39bfab395f1f73ee8d946a7c21b8de386e481d66b4625e9c34a7829d44a426c",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\e3\\e39bfab395f1f73ee8d946a7c21b8de386e481d66b4625e9c34a7829d44a426c"
+    },
+    "raw1.wav": {
+      "hash": "dd40cf89cc49a4cf17db1994c14c5514b546fc8a9b1eba3c81ee4c96a85690f7",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\dd\\dd40cf89cc49a4cf17db1994c14c5514b546fc8a9b1eba3c81ee4c96a85690f7"
+    },
+    "raw2.wav": {
+      "hash": "7ac184f95e3e6d9caae4afe7f5eb58f5ab88081fbd9abbfe42bb31ff61e83c98",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\7a\\7ac184f95e3e6d9caae4afe7f5eb58f5ab88081fbd9abbfe42bb31ff61e83c98"
+    }
+  },
+  "revisions": {
+    "936aa9ba-971c-47a2-ae87-b3248f04e6a5": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796544848817,
+      "endedAt": 1796544848818,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\e4\\e464b657b1e2e9c404370d75b40df70fc79935928fd585c07416a8753a0e9993",
+          "after": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\ab8c7b6b-cbd5-447b-bc8f-ebb8daeb75db\\blobs\\6e\\6e0b46839b4dc6f31b6c7ca0f1687094526760ff5932d7848fb4947de2a34139"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "307f2167-a2cb-42e9-95e3-185fbef80db7"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "307f2167-a2cb-42e9-95e3-185fbef80db7",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\unsent-email\\.hyperframes\\artifacts\\checks\\307f2167-a2cb-42e9-95e3-185fbef80db7.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544705556,
+        "contentHash": "cf9dfff01c9a5375a2fc834e7ee5745e677c8c6117ecbd8050433cd30a346660",
+        "revision": null,
+        "inputFingerprint": "9afaa369fab6fc67739085f66d1afdfb21a428cae96210099742a2a0038cb838",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "936aa9ba-971c-47a2-ae87-b3248f04e6a5",
+      "id": "8a002be2-db86-4360-b772-ef12397872a0-0"
+    },
+    "revisions": {
+      "936aa9ba-971c-47a2-ae87-b3248f04e6a5": [
+        {
+          "scope": "full",
+          "id": "8a002be2-db86-4360-b772-ef12397872a0-0",
+          "image": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\samples\\unsent-email-fixed\\frame-00-at-1.5s.png",
+          "time": 1.5,
+          "metadata": {
+            "width": 1080,
+            "height": 1920,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796544910453,
+          "contentHash": "a5b3eda45cab8572227cf9b49945ec1042a7a6b1480dae9376e1cb30369d8e46",
+          "revision": "936aa9ba-971c-47a2-ae87-b3248f04e6a5",
+          "inputFingerprint": "ad4e1e75463c671dd70a884f7c5036ea09141ed7aedd69fe8e240c3f01cb02c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "ba356b86-fd9c-429e-8dd7-b269202dcfe5-0",
+        "image": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\samples\\unsent-email\\frame-00-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796544774806,
+        "contentHash": "f1cf68f0630ba5931b011623337667c3557024c8d063dd134dea1d3e3eb542ab",
+        "revision": null,
+        "inputFingerprint": "9afaa369fab6fc67739085f66d1afdfb21a428cae96210099742a2a0038cb838",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "661fc2d0-43cb-4e9c-a6ba-b4f68c3674c6",
+      "completedAt": 1796544862156,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\unsent-email.mp4",
+      "status": "completed",
+      "revision": "936aa9ba-971c-47a2-ae87-b3248f04e6a5"
+    },
+    "retainedRevisions": [
+      "936aa9ba-971c-47a2-ae87-b3248f04e6a5"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

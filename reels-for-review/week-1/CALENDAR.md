@@ -21,7 +21,7 @@ Read receipts turned 'are you ignoring me' into a scheduled event.
 
 Title: Reply all.
 
-MP4: pending render
+MP4: reels/reply-all.mp4 (draft)
 
 Beat 1 voice: Someone hit reply all. On a Monday. Before coffee.
 
@@ -45,7 +45,7 @@ Beat 3 punch: <mark>There is no going back.</mark>
 
 Title: Seen 9:04.
 
-MP4: pending render
+MP4: reels/read-receipt.mp4 (draft)
 
 Beat 1 voice: Sent at nine oh three. Seen at nine oh four. Silence.
 
@@ -69,7 +69,7 @@ Beat 3 punch: <mark>The whole character arc, in one letter.</mark>
 
 Title: Quick sync?
 
-MP4: pending render
+MP4: reels/quick-sync.mp4 (draft)
 
 Beat 1 voice: Quick sync? Sure. Let me clear my entire afternoon.
 
@@ -107,7 +107,7 @@ The person who says 'I'll book it' never books it. They just say it again next w
 
 Title: The poll.
 
-MP4: pending render
+MP4: reels/group-poll.mp4 (draft)
 
 Beat 1 voice: I made a poll. Six people, four options.
 
@@ -131,7 +131,7 @@ Beat 3 punch: <mark>Democracy is exhausting.</mark>
 
 Title: Who's bringing ice?
 
-MP4: pending render
+MP4: reels/bring-ice.mp4 (draft)
 
 Beat 1 voice: Someone asked who's bringing ice.
 
@@ -155,7 +155,7 @@ Beat 3 punch: <mark>We have a lot of ice.</mark>
 
 Title: The plan.
 
-MP4: pending render
+MP4: reels/plan-changed.mp4 (draft)
 
 Beat 1 voice: Plan confirmed at noon.
 
@@ -193,7 +193,7 @@ Drafted a message. Deleted it. Rewrote it. Sent 'ok.' That's the whole personali
 
 Title: The draft.
 
-MP4: pending render
+MP4: reels/unsent-email.mp4 (draft)
 
 Beat 1 voice: I wrote the email at eleven PM.
 
@@ -217,7 +217,7 @@ Beat 3 punch: <mark>The email survived seven hours. I didn't.</mark>
 
 Title: sounds good!
 
-MP4: pending render
+MP4: reels/did-i-sound-weird.mp4 (draft)
 
 Beat 1 voice: I sent 'sounds good' with an exclamation mark.
 
@@ -241,7 +241,7 @@ Beat 3 punch: <mark>And yet, here I am.</mark>
 
 Title: 2 a.m.
 
-MP4: pending render
+MP4: reels/2am-brain.mp4 (draft)
 
 Beat 1 voice: At two AM the brain opens old folders.
 
@@ -279,7 +279,7 @@ Autocorrect changed 'yeah' to 'yacht.' The group chat thinks I'm doing well.
 
 Title: New password.
 
-MP4: pending render
+MP4: reels/password-rules.mp4 (draft)
 
 Beat 1 voice: New password. Eight characters. One symbol.
 
@@ -303,7 +303,7 @@ Beat 3 punch: <mark>Secured. Physically.</mark>
 
 Title: 99%.
 
-MP4: pending render
+MP4: reels/update-99.mp4 (draft)
 
 Beat 1 voice: The update is at ninety-nine percent.
 
@@ -327,7 +327,7 @@ Beat 3 punch: <mark>I had one job and it was this.</mark>
 
 Title: yacht.
 
-MP4: pending render
+MP4: reels/autocorrect.mp4 (draft)
 
 Beat 1 voice: I typed 'yeah.'
 
@@ -365,7 +365,7 @@ I blocked thirty minutes for a five-minute call. That's fine. That's normal.
 
 Title: Quick chat.
 
-MP4: pending render
+MP4: reels/quick-chat-invite.mp4 (draft)
 
 Beat 1 voice: Invite: quick chat. Tomorrow at nine.
 
@@ -389,7 +389,7 @@ Beat 3 punch: <mark>The mystery has a calendar slot.</mark>
 
 Title: Calendar.
 
-MP4: pending render
+MP4: reels/calendar-tetris.mp4 (draft)
 
 Beat 1 voice: My calendar has six colors of meeting.
 
@@ -413,7 +413,7 @@ Beat 3 punch: <mark>I invented a new problem.</mark>
 
 Title: Take it offline.
 
-MP4: pending render
+MP4: reels/take-offline.mp4 (draft)
 
 Beat 1 voice: 'Let's take this offline.'
 
@@ -451,7 +451,7 @@ The notification says someone liked a photo from 2013. We're all ghosts in the m
 
 Title: Seen 2:14.
 
-MP4: pending render
+MP4: reels/seen-214.mp4 (draft)
 
 Beat 1 voice: Received at two fourteen.
 
@@ -475,7 +475,7 @@ Beat 3 punch: <mark>Solid. Mature. Normal.</mark>
 
 Title: thanks.
 
-MP4: pending render
+MP4: reels/seven-rewrites.mp4 (draft)
 
 Beat 1 voice: I typed 'thanks.'
 
@@ -499,7 +499,7 @@ Beat 3 punch: <mark>Perfect. Probably.</mark>
 
 Title: 2013.
 
-MP4: pending render
+MP4: reels/notification-audit.mp4 (draft)
 
 Beat 1 voice: A notification from twenty thirteen.
 
@@ -537,7 +537,7 @@ Sunday 4 p.m.: the weekend is over but the dread hasn't started yet. This is the
 
 Title: Five more minutes.
 
-MP4: pending render
+MP4: reels/five-more-minutes.mp4 (draft)
 
 Beat 1 voice: Five more minutes.
 
@@ -561,7 +561,7 @@ Beat 3 punch: <mark>Five minutes is a lie.</mark>
 
 Title: Laundry.
 
-MP4: pending render
+MP4: reels/laundry-negotiation.mp4 (draft)
 
 Beat 1 voice: I'll do laundry after this episode.
 
@@ -585,7 +585,7 @@ Beat 3 punch: <mark>That counts.</mark>
 
 Title: Sunday.
 
-MP4: pending render
+MP4: reels/monday-countdown.mp4 (draft)
 
 Beat 1 voice: It's Sunday. I'm fine.
 

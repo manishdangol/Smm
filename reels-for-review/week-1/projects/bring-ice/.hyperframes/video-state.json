@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "historyId": "98562adf-3e7f-4db3-8b93-94d2f0d25def",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\98562adf-3e7f-4db3-8b93-94d2f0d25def\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "333678ddbceba600e668e6a5bef5ecfcc62b3de8896f63befaee20d278fa0585",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\98562adf-3e7f-4db3-8b93-94d2f0d25def\\blobs\\33\\333678ddbceba600e668e6a5bef5ecfcc62b3de8896f63befaee20d278fa0585"
+    },
+    "mix.wav": {
+      "hash": "1f2209228a436340b53462063a770d7b6fd5145ff7c54382a4be98e5560e6d61",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\98562adf-3e7f-4db3-8b93-94d2f0d25def\\blobs\\1f\\1f2209228a436340b53462063a770d7b6fd5145ff7c54382a4be98e5560e6d61"
+    },
+    "raw0.wav": {
+      "hash": "5bf8db83f47447992ca0da72a91cb85f28de76f4d6d652996dbbb7a5f2e55743",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\98562adf-3e7f-4db3-8b93-94d2f0d25def\\blobs\\5b\\5bf8db83f47447992ca0da72a91cb85f28de76f4d6d652996dbbb7a5f2e55743"
+    },
+    "raw1.wav": {
+      "hash": "6f254a7445948027e6b6e7c82f401f98868b4e0c8b03881d5d4d64e402777e3f",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\98562adf-3e7f-4db3-8b93-94d2f0d25def\\blobs\\6f\\6f254a7445948027e6b6e7c82f401f98868b4e0c8b03881d5d4d64e402777e3f"
+    },
+    "raw2.wav": {
+      "hash": "96d44883b47674d79c99683ebeded4dbfc1cfcac491fe5edcd33624d06c3097d",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\98562adf-3e7f-4db3-8b93-94d2f0d25def\\blobs\\96\\96d44883b47674d79c99683ebeded4dbfc1cfcac491fe5edcd33624d06c3097d"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "f22c9371-4165-4749-ae69-5a36b39500b6"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "f22c9371-4165-4749-ae69-5a36b39500b6",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\bring-ice\\.hyperframes\\artifacts\\checks\\f22c9371-4165-4749-ae69-5a36b39500b6.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544301625,
+        "contentHash": "6a6a9f4fd96c301f9584678ed06d85b5637faf04e001db1efdf7a83d17a96138",
+        "revision": null,
+        "inputFingerprint": "11fbe824f027c328c4c86cfc93700e137c7ffb82e890e135b07e74357202a478",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "a995f528-d525-444d-bfe2-6cfafccbf36e",
+      "completedAt": 1796544320247,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\bring-ice.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

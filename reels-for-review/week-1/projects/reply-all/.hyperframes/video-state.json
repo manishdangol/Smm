@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "historyId": "c78c7846-268d-4d6c-9bb9-ef3a7bb5ac48",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\c78c7846-268d-4d6c-9bb9-ef3a7bb5ac48\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "bf8714115c41c7b9f15678f6f0b54fd67f344246fd0d2e9814b1b18621f27116",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\c78c7846-268d-4d6c-9bb9-ef3a7bb5ac48\\blobs\\bf\\bf8714115c41c7b9f15678f6f0b54fd67f344246fd0d2e9814b1b18621f27116"
+    },
+    "mix.wav": {
+      "hash": "ca330e276f4ff9ce3be16474099aa0d7ee8fb09da8bb5367249f1ad7e4545ef9",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\c78c7846-268d-4d6c-9bb9-ef3a7bb5ac48\\blobs\\ca\\ca330e276f4ff9ce3be16474099aa0d7ee8fb09da8bb5367249f1ad7e4545ef9"
+    },
+    "raw0.wav": {
+      "hash": "b264a2826be8101836f282f286c7a2d0ccb2aedb1ed990829a644ffd81f97501",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\c78c7846-268d-4d6c-9bb9-ef3a7bb5ac48\\blobs\\b2\\b264a2826be8101836f282f286c7a2d0ccb2aedb1ed990829a644ffd81f97501"
+    },
+    "raw1.wav": {
+      "hash": "c3bba18349012e3e1f3b8a4430ef8d6151c0767d23eac2ad2361ee6400216f1a",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\c78c7846-268d-4d6c-9bb9-ef3a7bb5ac48\\blobs\\c3\\c3bba18349012e3e1f3b8a4430ef8d6151c0767d23eac2ad2361ee6400216f1a"
+    },
+    "raw2.wav": {
+      "hash": "8f06c42fe0ed0751144cef256f7a0ac9daea9fb71d1a5a8b502b2d0205d2d3cb",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\c78c7846-268d-4d6c-9bb9-ef3a7bb5ac48\\blobs\\8f\\8f06c42fe0ed0751144cef256f7a0ac9daea9fb71d1a5a8b502b2d0205d2d3cb"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "f7767e57-6b18-4326-95b7-2d29b6a85ca3"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "f7767e57-6b18-4326-95b7-2d29b6a85ca3",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\reply-all\\.hyperframes\\artifacts\\checks\\f7767e57-6b18-4326-95b7-2d29b6a85ca3.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544615659,
+        "contentHash": "65bcdfdac71536382bb13271bdb3bf7558532b262cf75adc93449111bd049958",
+        "revision": null,
+        "inputFingerprint": "1918c1a5f404bd53dfbc680b369a9376fd275f0d97784221d216adbf951db84d",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "eecaf2f1-dc50-4d38-b8ee-7cf26b96f628-0"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "eecaf2f1-dc50-4d38-b8ee-7cf26b96f628-0",
+        "image": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\samples\\reply-all\\frame-00-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796544766059,
+        "contentHash": "815e6011cecefe66165b44fa2537c6b2619037f8cee125852cb22bf8b2492c66",
+        "revision": null,
+        "inputFingerprint": "1918c1a5f404bd53dfbc680b369a9376fd275f0d97784221d216adbf951db84d",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "6d58ae6f-a5b1-4042-abeb-b7b4e37295b4",
+      "completedAt": 1796544633695,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\reply-all.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

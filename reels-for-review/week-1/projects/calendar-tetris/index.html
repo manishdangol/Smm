@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#171e25}
+main,.scene{width:1080px;height:1920px;position:absolute;inset:0;overflow:hidden}
+.scene{padding:270px 120px 0;background:var(--bg);background-image:radial-gradient(var(--dots) 2px,transparent 2px);background-size:22px 22px}
+header{font:bold 25px Consolas,monospace;letter-spacing:3px;display:flex;justify-content:space-between;width:790px;border-bottom:3px solid;padding-bottom:22px}
+.eyebrow{font:bold 25px Consolas,monospace;letter-spacing:4px;margin:60px 0 10px;color:#3c5061}
+h1{font-size:82px;letter-spacing:-5px;line-height:.96;margin:0 0 45px}
+.card{width:790px;border:4px solid var(--ink);background:#fff;border-radius:26px;box-shadow:12px 14px 0 var(--ink);padding:38px 42px}
+.small{font:bold 24px Consolas,monospace;letter-spacing:3px;color:#51606e}
+.reply,.bubble,.field,.error,.typing{font-size:43px;line-height:1.18;font-weight:650;letter-spacing:-1px;padding:22px 27px;border-radius:15px;margin-top:18px;width:fit-content;max-width:100%}
+.reply,.typing{background:#e9ecf1}.bubble{margin-left:auto;background:var(--ink);color:#fff}
+.field{border:3px solid #8998a8;background:#f4f7fc;letter-spacing:8px}
+.error{background:#ffe3d9;color:#872f1c;border-left:8px solid #f06b41}
+.btn{display:inline-block;background:var(--ink);color:#fff;border-radius:28px;padding:15px 27px;font-size:30px;margin-top:22px}
+.punch{width:790px;font-weight:800;font-size:62px;letter-spacing:-2.8px;line-height:1.05;margin-top:55px}
+.marker{background:var(--mark);padding:0 7px}
+.foot{position:absolute;bottom:280px;font:24px Consolas,monospace;letter-spacing:4px}
+.night header,.night .eyebrow,.night h1,.night .punch{color:#f2efff}
+.night .foot{color:#a9a3d8}
+</style><style>:root{--bg:#e5f0ee;--dots:#bfd9d3;--ink:#2b5d55;--mark:#8ef0c8}</style></head><body><main class="meeting" data-composition-id="reel" data-width="1080" data-height="1920" data-duration="9.5" data-fps="30"><section class="clip scene" id="beat0" data-start="0.0000" data-duration="3.8490" data-track-index="0"><header><b>RANT &amp; RELATE</b><b>FIELD NOTES</b></header><div class="eyebrow">DAY 5 / MEETINGS</div><h1>Calendar.</h1><div class="card"><div class="small">CALENDAR / TODAY</div></div><div class="punch">None of them are free time.</div><div class="foot">EVERYDAY INCIDENTS / 01—03</div></section><section class="clip scene" id="beat1" data-start="3.8490" data-duration="2.7107" data-track-index="0"><header><b>RANT &amp; RELATE</b><b>FIELD NOTES</b></header><div class="eyebrow">DAY 5 / MEETINGS</div><h1>Calendar.</h1><div class="card"><div class="reply">Rescheduled to 2:30</div></div><div class="punch">A tiny victory.</div><div class="foot">EVERYDAY INCIDENTS / 02—03</div></section><section class="clip scene" id="beat2" data-start="6.5597" data-duration="2.9403" data-track-index="0"><header><b>RANT &amp; RELATE</b><b>FIELD NOTES</b></header><div class="eyebrow">DAY 5 / MEETINGS</div><h1>Calendar.</h1><div class="card"><div class="error">Scheduling conflict</div></div><div class="punch"><span class='marker'>I invented a new problem.</span></div><div class="foot">EVERYDAY INCIDENTS / 03—03</div></section><audio id="sound" class="clip" src="mix.wav" data-start="0" data-duration="9.5" data-track-index="1"></audio></main><script src="gsap.min.js"></script><script>const tl=gsap.timeline({paused:true});tl.from('#beat0 .card',{y:18,scale:.985,duration:.28,ease:'power2.out'},0);tl.from('#beat0 .punch',{opacity:0,y:12,duration:.28},0.4);tl.from('#beat1 .card',{y:18,scale:.985,duration:.28,ease:'power2.out'},3.8490208333333333);tl.from('#beat1 .punch',{opacity:0,y:12,duration:.28},4.249020833333334);tl.from('#beat2 .card',{y:18,scale:.985,duration:.28,ease:'power2.out'},6.559739583333333);tl.from('#beat2 .punch',{opacity:0,y:12,duration:.28},6.9597395833333335);window.__timelines=window.__timelines||{};window.__timelines.reel=tl;</script></body></html>

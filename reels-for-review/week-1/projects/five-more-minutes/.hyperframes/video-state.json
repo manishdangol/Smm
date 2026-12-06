@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "historyId": "0c93af00-7268-4e85-aa18-125622c8ed20",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\0c93af00-7268-4e85-aa18-125622c8ed20\\blobs\\96\\96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    },
+    "index.html": {
+      "hash": "f78b0e94978cf146ed3f31bfed23c3442ec4d7c97f5be4dbc6bcd28b76503a51",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\0c93af00-7268-4e85-aa18-125622c8ed20\\blobs\\f7\\f78b0e94978cf146ed3f31bfed23c3442ec4d7c97f5be4dbc6bcd28b76503a51"
+    },
+    "mix.wav": {
+      "hash": "cf99e5f8858c478913a9f68c4604a5a6fbc027b424c1754d6704ad9a17d9f136",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\0c93af00-7268-4e85-aa18-125622c8ed20\\blobs\\cf\\cf99e5f8858c478913a9f68c4604a5a6fbc027b424c1754d6704ad9a17d9f136"
+    },
+    "raw0.wav": {
+      "hash": "e47df07b6388f0c505d6bff8ac04f87d92b3c4efbf1a5d81b194857d936bedc4",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\0c93af00-7268-4e85-aa18-125622c8ed20\\blobs\\e4\\e47df07b6388f0c505d6bff8ac04f87d92b3c4efbf1a5d81b194857d936bedc4"
+    },
+    "raw1.wav": {
+      "hash": "e6ead0559af08412d65602173d6b64728d7574e45361d4d6a0221a82a82e176f",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\0c93af00-7268-4e85-aa18-125622c8ed20\\blobs\\e6\\e6ead0559af08412d65602173d6b64728d7574e45361d4d6a0221a82a82e176f"
+    },
+    "raw2.wav": {
+      "hash": "a3a4b7a4fca6e2dba1b70c787d18b0a25a2378147539bf3badfc3dd8efe5e991",
+      "content": "C:\\Users\\Manish Dangol\\.cache\\hyperframes\\history\\0c93af00-7268-4e85-aa18-125622c8ed20\\blobs\\a3\\a3a4b7a4fca6e2dba1b70c787d18b0a25a2378147539bf3badfc3dd8efe5e991"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "3cc013e9-2a4d-44ea-9789-91c7d9dce31e"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "3cc013e9-2a4d-44ea-9789-91c7d9dce31e",
+        "scope": "project",
+        "report": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\projects\\five-more-minutes\\.hyperframes\\artifacts\\checks\\3cc013e9-2a4d-44ea-9789-91c7d9dce31e.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796544375828,
+        "contentHash": "4284e4d5de173c4b3f5794a710daea87ba3cf6b4209a50ca395512df29cec063",
+        "revision": null,
+        "inputFingerprint": "132d700b9d816cb3e1f3250b10217312031e58fe42f8c25a2516f3c55b6aa0a3",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "5e28ba2f-93ca-47f3-a29c-aaf09250f456-0"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "5e28ba2f-93ca-47f3-a29c-aaf09250f456-0",
+        "image": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\samples\\five-more-minutes\\frame-00-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796544794018,
+        "contentHash": "b837b2ca0fc45df15fb407e37f5f291c96979b4c4bf14b682e57521b99e545a5",
+        "revision": null,
+        "inputFingerprint": "132d700b9d816cb3e1f3250b10217312031e58fe42f8c25a2516f3c55b6aa0a3",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "bf011ccb-390a-4c8a-a1d8-8a85e4810e08",
+      "completedAt": 1796544393349,
+      "output": "C:\\Users\\Manish Dangol\\SMM\\reels-for-review\\week-1\\reels\\five-more-minutes.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
