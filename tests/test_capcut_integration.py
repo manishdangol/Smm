@@ -40,7 +40,12 @@ def test_setup_script_declares_sources_and_safe_install_contract() -> None:
     assert "https://github.com/sun-guannan/VectCutAPI.git" in source
     assert "npm ci" in source
     assert "npm install" in source
-    assert "git -C $Path rev-parse --is-inside-work-tree" in source
+    assert "git -C $Path rev-parse --show-toplevel" in source
+    assert "resolvedPath" in source
+    assert "pythonVersion" in source
+    assert "pythonExitCode" in source
+    assert '$pythonExe = "python"' in source
+    assert "3.12" in source
     assert "CAPCUT_API_URL" in source
     assert "9001" in source
 

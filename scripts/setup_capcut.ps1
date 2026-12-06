@@ -25,7 +25,8 @@ Require-Command "git"
 Require-Command "node"
 Require-Command "npm"
 
-if ($PythonCommand) {
+$pythonExplicit = [bool]$PythonCommand
+if ($pythonExplicit) {
     $pythonExe = $PythonCommand
     $pythonArgs = @()
 } elseif (Get-Command "py" -ErrorAction SilentlyContinue) {
@@ -38,15 +39,51 @@ if ($PythonCommand) {
     throw "Required Python command was not found. Install Python 3.12 or pass -PythonCommand."
 }
 
+try {
+    $pythonVersion = (& $pythonExe @pythonArgs --version 2>&1 | Out-String).Trim()
+    $pythonExitCode = $LASTEXITCODE
+} catch {
+    $pythonVersion = ""
+    $pythonExitCode = 1
+}
+
+if (
+    ($pythonExitCode -ne 0 -or $pythonVersion -notmatch "^Python 3\.(\d+)") `
+    -and -not $pythonExplicit `
+    -and $pythonExe -eq "py" `
+    -and (Get-Command "python" -ErrorAction SilentlyContinue)
+) {
+    $pythonExe = "python"
+    $pythonArgs = @()
+    try {
+        $pythonVersion = (& $pythonExe --version 2>&1 | Out-String).Trim()
+        $pythonExitCode = $LASTEXITCODE
+    } catch {
+        $pythonVersion = ""
+        $pythonExitCode = 1
+    }
+}
+
+if ($pythonExitCode -ne 0 -or $pythonVersion -notmatch "^Python 3\.(\d+)") {
+    throw "Python 3.12 or newer is required. Detected: $pythonVersion"
+}
+$pythonMinor = [int]$Matches[1]
+if ($pythonMinor -lt 12) {
+    throw "Python 3.12 or newer is required. Detected: $pythonVersion"
+}
+
 New-Item -ItemType Directory -Path $toolsRoot -Force | Out-Null
 
 function Ensure-Repository([string]$Path, [string]$Url) {
     if (Test-Path $Path) {
-        if (-not (Test-Path (Join-Path $Path ".git"))) {
-            $isWorktree = & git -C $Path rev-parse --is-inside-work-tree 2>$null
-            if ($LASTEXITCODE -ne 0 -or ($isWorktree -join "").Trim() -ne "true") {
-                throw "Refusing to overwrite existing non-repository path: $Path"
-            }
+        $resolvedPath = (Resolve-Path $Path).Path
+        $repositoryRoot = (& git -C $Path rev-parse --show-toplevel 2>$null | Select-Object -First 1)
+        if ($LASTEXITCODE -ne 0 -or -not $repositoryRoot) {
+            throw "Refusing to overwrite existing non-repository path: $Path"
+        }
+        $repositoryRoot = (Resolve-Path $repositoryRoot.Trim()).Path
+        if ([IO.Path]::GetFullPath($repositoryRoot) -ne [IO.Path]::GetFullPath($resolvedPath)) {
+            throw "Refusing to use a parent repository as checkout: $Path"
         }
         Write-Host "Using existing repository: $Path"
         return
