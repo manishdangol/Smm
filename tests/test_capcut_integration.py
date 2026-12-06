@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SETUP_SCRIPT = ROOT / "scripts" / "setup_capcut.ps1"
+START_SCRIPT = ROOT / "scripts" / "start_vectcutapi.ps1"
+CHECK_SCRIPT = ROOT / "scripts" / "check_capcut.ps1"
 
 
 def test_capcut_checkout_paths_are_ignored_without_ignoring_tools_readme() -> None:
@@ -63,3 +65,27 @@ def test_opencode_registers_capcut_as_a_local_legacy_mcp_server() -> None:
         "environment": {"CAPCUT_API_URL": "http://localhost:9001"},
         "protocol": "legacy",
     }
+
+
+def test_vectcut_start_script_uses_dedicated_python_and_backend_entrypoint() -> None:
+    source = START_SCRIPT.read_text(encoding="utf-8")
+
+    assert "tools\\VectCutAPI\\.venv\\Scripts\\python.exe" in source
+    assert "tools\\VectCutAPI\\capcut_server.py" in source
+    assert "ApiUrl" in source
+    assert "9001" in source
+
+
+def test_capcut_check_is_read_only_and_checks_all_runtime_prerequisites() -> None:
+    source = CHECK_SCRIPT.read_text(encoding="utf-8")
+    lowered = source.lower()
+
+    assert "tools\\capcut-mcp-server\\dist\\index.js" in source
+    assert "tools\\vectcutapi\\capcut_server.py" in lowered
+    assert "tools\\vectcutapi\\.venv\\scripts\\python.exe" in lowered
+    assert "opencode.json" in lowered
+    assert "invoke-webrequest" in lowered
+    assert "get" in lowered
+    assert "/health" in lowered or "baseurl" in lowered
+    assert "post" not in lowered
+    assert "capcut_create_draft" not in lowered
